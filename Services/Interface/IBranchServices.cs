@@ -13,7 +13,8 @@ public interface IBranchServices
 
     List<Branch> viewAllBranchs();
 
-
+    void AssignManagerToBranch(int branchId, int managerId);
+    User GetBranchManager(int branchId);
 
 
 }

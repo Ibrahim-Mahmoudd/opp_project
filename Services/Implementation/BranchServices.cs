@@ -71,4 +71,37 @@ public class BranchServices : IBranchServices
         return db.Branches.ToList();
         
     }    
+    public void AssignManagerToBranch(int branchId, int managerId)
+    {
+        var branch = db.Branches.Find(branchId);
+        if (branch == null)
+        {
+            throw new Exception("Branch not found.");
+        }
+
+        var manager = db.Users.Find(managerId);
+        if (manager == null)
+        {
+            throw new Exception("Manager not found.");
+        }
+
+        branch.Manager_Id = managerId;
+        db.SaveChanges();
+    }
+    public User GetBranchManager(int branchId)
+    {
+        var branch = db.Branches.Find(branchId);
+        if (branch == null)
+        {
+            throw new Exception("Branch not found.");
+        }
+
+        var manager = db.Users.Find(branch.Manager_Id);
+        if (manager == null)
+        {
+            throw new Exception("Manager not found.");
+        }
+
+        return manager;
+    }
 }

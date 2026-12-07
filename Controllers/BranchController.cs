@@ -75,5 +75,54 @@ public class BranchController : Controller
         var branches = _branchServices.viewAllBranchs();
         return Ok(branches);
     }
+    public IActionResult AssignManagerToBranch(int branchId, int managerId)
+    {
+        try
+        {
+            var branch = _branchServices.searchBranch(branchId);
+            if (branch == null)
+            {
+                return NotFound(new { message = "Branch not found." });
+            }
+
+            var manager = db.Users.Find(managerId);
+            if (manager == null)
+            {
+                return NotFound(new { message = "Manager not found." });
+            }
+
+            branch.Manager_Id = managerId;
+            db.SaveChanges();
+
+            return Ok(new { message = "Manager assigned to branch successfully.", data = branch });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+    public IActionResult GetBranchManager(int branchId)
+    {
+        try
+        {
+            var branch = _branchServices.searchBranch(branchId);
+            if (branch == null)
+            {
+                return NotFound(new { message = "Branch not found." });
+            }
+
+            var manager = db.Users.Find(branch.Manager_Id);
+            if (manager == null)
+            {
+                return NotFound(new { message = "Manager not found for this branch." });
+            }
+
+            return Ok(manager);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
 
 }
