@@ -1,0 +1,23 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace project.Models;
+
+public partial class Stock_Tran
+{
+    public int Trans_Id { get; set; }
+
+    public DateOnly Trans_Date { get; set; }
+
+    public string Status { get; set; } = null!;
+
+    public int From_B_Id { get; set; }
+
+    public int To_B_Id { get; set; }
+
+    public virtual Purchase From_B { get; set; } = null!;
+
+    public virtual Branch To_B { get; set; } = null!;
+
+    public virtual ICollection<Trans_Detail> Trans_Details { get; set; } = new List<Trans_Detail>();
+}

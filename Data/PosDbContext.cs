@@ -1,0 +1,361 @@
+﻿using System;
+using System.Collections.Generic;
+using Microsoft.EntityFrameworkCore;
+using project.Models;
+
+namespace project.Data;
+
+public partial class PosDbContext : DbContext
+{
+    public PosDbContext(DbContextOptions<PosDbContext> options)
+        : base(options)
+    {
+    }
+
+    public virtual DbSet<Branch> Branches { get; set; }
+
+    public virtual DbSet<Category> Categories { get; set; }
+
+    public virtual DbSet<Customer> Customers { get; set; }
+
+    public virtual DbSet<Inv_Tran> Inv_Trans { get; set; }
+
+    public virtual DbSet<Inventory> Inventories { get; set; }
+
+    public virtual DbSet<Payment> Payments { get; set; }
+
+    public virtual DbSet<Product> Products { get; set; }
+
+    public virtual DbSet<Purchase> Purchases { get; set; }
+
+    public virtual DbSet<Purchase_Detail> Purchase_Details { get; set; }
+
+    public virtual DbSet<Role> Roles { get; set; }
+
+    public virtual DbSet<Sale> Sales { get; set; }
+
+    public virtual DbSet<Sale_Detail> Sale_Details { get; set; }
+
+    public virtual DbSet<Stock_Tran> Stock_Trans { get; set; }
+
+    public virtual DbSet<Supplier> Suppliers { get; set; }
+
+    public virtual DbSet<Trans_Detail> Trans_Details { get; set; }
+
+    public virtual DbSet<User> Users { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Branch>(entity =>
+        {
+            entity.HasKey(e => e.B_Id);
+
+            entity.Property(e => e.B_Id).ValueGeneratedNever();
+            entity.Property(e => e.Address)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.B_Name)
+                .HasMaxLength(10)
+                .IsUnicode(false);
+            entity.Property(e => e.Email)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+
+            entity.HasOne(d => d.Manager).WithMany(p => p.Branches)
+                .HasForeignKey(d => d.Manager_Id)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Branches_Users");
+        });
+
+        modelBuilder.Entity<Category>(entity =>
+        {
+            entity.HasKey(e => e.C_Id);
+
+            entity.Property(e => e.C_Id).ValueGeneratedNever();
+            entity.Property(e => e.C_Name)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.Description)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<Customer>(entity =>
+        {
+            entity.HasKey(e => e.C_Id);
+
+            entity.ToTable("Customer");
+
+            entity.Property(e => e.C_Id).ValueGeneratedNever();
+            entity.Property(e => e.Address)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.Name)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<Inv_Tran>(entity =>
+        {
+            entity.HasKey(e => e.T_Id);
+
+            entity.Property(e => e.T_Id).ValueGeneratedNever();
+            entity.Property(e => e.Created_At)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.Current_Balance)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.Quantity)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.Trans_Type)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+
+            entity.HasOne(d => d.B_IdNavigation).WithMany(p => p.Inv_Trans)
+                .HasForeignKey(d => d.B_Id)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Inv_Trans_Branches");
+
+            entity.HasOne(d => d.P_IdNavigation).WithMany(p => p.Inv_Trans)
+                .HasForeignKey(d => d.P_Id)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Inv_Trans_Product");
+
+            entity.HasOne(d => d.User).WithMany(p => p.Inv_Trans)
+                .HasForeignKey(d => d.User_Id)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Inv_Trans_Users");
+        });
+
+        modelBuilder.Entity<Inventory>(entity =>
+        {
+            entity.HasKey(e => e.Inv_Id);
+
+            entity.ToTable("Inventory");
+
+            entity.Property(e => e.Inv_Id).ValueGeneratedNever();
+            entity.Property(e => e.Quantity)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+
+            entity.HasOne(d => d.B_IdNavigation).WithMany(p => p.Inventories)
+                .HasForeignKey(d => d.B_Id)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Inventory_Branches");
+
+            entity.HasOne(d => d.P_IdNavigation).WithMany(p => p.Inventories)
+                .HasForeignKey(d => d.P_Id)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Inventory_Product");
+        });
+
+        modelBuilder.Entity<Payment>(entity =>
+        {
+            entity.HasKey(e => e.Pay_Id);
+
+            entity.ToTable("Payment");
+
+            entity.Property(e => e.Pay_Id).ValueGeneratedNever();
+            entity.Property(e => e.Notes)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+
+            entity.HasOne(d => d.S_IdNavigation).WithMany(p => p.Payments)
+                .HasForeignKey(d => d.S_Id)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Payment_Sales");
+        });
+
+        modelBuilder.Entity<Product>(entity =>
+        {
+            entity.HasKey(e => e.P_Id);
+
+            entity.ToTable("Product");
+
+            entity.Property(e => e.P_Id).ValueGeneratedNever();
+            entity.Property(e => e.P_Name)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+
+            entity.HasOne(d => d.C_IdNavigation).WithMany(p => p.Products)
+                .HasForeignKey(d => d.C_Id)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Product_Categories");
+        });
+
+        modelBuilder.Entity<Purchase>(entity =>
+        {
+            entity.HasKey(e => e.P_Id);
+
+            entity.ToTable("Purchase");
+
+            entity.Property(e => e.P_Id).ValueGeneratedNever();
+            entity.Property(e => e.Status)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+
+            entity.HasOne(d => d.S_IdNavigation).WithMany(p => p.Purchases)
+                .HasForeignKey(d => d.S_Id)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Purchase_Suppliers");
+        });
+
+        modelBuilder.Entity<Purchase_Detail>(entity =>
+        {
+            entity.HasKey(e => e.PD_Id);
+
+            entity.Property(e => e.PD_Id).ValueGeneratedNever();
+            entity.Property(e => e.Quantity)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+
+            entity.HasOne(d => d.Product_P).WithMany(p => p.Purchase_Details)
+                .HasForeignKey(d => d.Product_P_Id)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Purchase_Details_Product");
+
+            entity.HasOne(d => d.Product_PNavigation).WithMany(p => p.Purchase_Details)
+                .HasForeignKey(d => d.Product_P_Id)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Purchase_Details_Purchase");
+        });
+
+        modelBuilder.Entity<Role>(entity =>
+        {
+            entity.HasKey(e => e.R_Id);
+
+            entity.Property(e => e.R_Id).ValueGeneratedNever();
+            entity.Property(e => e.Description)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.R_Name)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<Sale>(entity =>
+        {
+            entity.HasKey(e => e.S_Id);
+
+            entity.Property(e => e.S_Id).ValueGeneratedNever();
+            entity.Property(e => e.Status)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+
+            entity.HasOne(d => d.B_IdNavigation).WithMany(p => p.Sales)
+                .HasForeignKey(d => d.B_Id)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Sales_Branches");
+
+            entity.HasOne(d => d.C_IdNavigation).WithMany(p => p.Sales)
+                .HasForeignKey(d => d.C_Id)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Sales_Customer");
+
+            entity.HasOne(d => d.User).WithMany(p => p.Sales)
+                .HasForeignKey(d => d.User_Id)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Sales_Users");
+        });
+
+        modelBuilder.Entity<Sale_Detail>(entity =>
+        {
+            entity.HasKey(e => e.SD_Id);
+
+            entity.Property(e => e.SD_Id).ValueGeneratedNever();
+            entity.Property(e => e.Quantity)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+
+            entity.HasOne(d => d.P_IdNavigation).WithMany(p => p.Sale_Details)
+                .HasForeignKey(d => d.P_Id)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Sale_Details_Product");
+
+            entity.HasOne(d => d.S_IdNavigation).WithMany(p => p.Sale_Details)
+                .HasForeignKey(d => d.S_Id)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Sale_Details_Sales");
+        });
+
+        modelBuilder.Entity<Stock_Tran>(entity =>
+        {
+            entity.HasKey(e => e.Trans_Id);
+
+            entity.Property(e => e.Trans_Id).ValueGeneratedNever();
+            entity.Property(e => e.Status)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+
+            entity.HasOne(d => d.From_B).WithMany(p => p.Stock_Trans)
+                .HasForeignKey(d => d.From_B_Id)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Stock_Trans_Purchase");
+
+            entity.HasOne(d => d.To_B).WithMany(p => p.Stock_Trans)
+                .HasForeignKey(d => d.To_B_Id)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Stock_Trans_Branches");
+        });
+
+        modelBuilder.Entity<Supplier>(entity =>
+        {
+            entity.HasKey(e => e.S_Id);
+
+            entity.Property(e => e.S_Id).ValueGeneratedNever();
+            entity.Property(e => e.Address)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.Email)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.S_Name)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<Trans_Detail>(entity =>
+        {
+            entity.HasKey(e => e.TD_Id);
+
+            entity.ToTable("Trans_Detail");
+
+            entity.Property(e => e.TD_Id).ValueGeneratedNever();
+            entity.Property(e => e.Quantity)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+
+            entity.HasOne(d => d.P_IdNavigation).WithMany(p => p.Trans_Details)
+                .HasForeignKey(d => d.P_Id)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Trans_Detail_Product");
+
+            entity.HasOne(d => d.Trans).WithMany(p => p.Trans_Details)
+                .HasForeignKey(d => d.Trans_Id)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Trans_Detail_Stock_Trans");
+        });
+
+        modelBuilder.Entity<User>(entity =>
+        {
+            entity.HasKey(e => e.User_Id);
+
+            entity.Property(e => e.User_Id).ValueGeneratedNever();
+            entity.Property(e => e.Email)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.F_Name)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.L_Name)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+        });
+
+        OnModelCreatingPartial(modelBuilder);
+    }
+
+    partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
+}
