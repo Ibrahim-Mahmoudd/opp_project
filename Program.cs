@@ -22,6 +22,11 @@ public partial class Program
         builder.Services.AddScoped<IBranchServices, BranchServices>();
         builder.Services.AddScoped<IInventoryService, InventoryService>();
         builder.Services.AddScoped<ISupplierService, SupplierService>();
+        builder.Services.AddScoped<IInventoryTransactionService, InventoryTransactionService>();
+        builder.Services.AddScoped<ICustomerService, CustomerService>();
+        builder.Services.AddScoped<IStockTransferService, StockTransferService>();
+        builder.Services.AddScoped<ISalesService, SalesService>();
+        
        
       
 
