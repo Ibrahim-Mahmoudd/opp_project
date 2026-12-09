@@ -1,11 +1,17 @@
 using project.Data;
 using project.Models;
 using project.Services.Interface;
+using Microsoft.EntityFrameworkCore;
+
 namespace project.Services.Implementation;
 
 public class CategoryService : ICategoryService
 {
-    PosDbContext db = new PosDbContext();
+    private readonly PosDbContext db;
+    public CategoryService(PosDbContext db)
+    {
+        this.db = db;
+    }
 
     public void addCategory(Category c)
     {
@@ -60,7 +66,7 @@ public class CategoryService : ICategoryService
 
         
     }
-    public List<Product> GetproductsByCategory(int categoryId)
+    public List<Product> GetProductsByCategory(int categoryId)
     {
         var category = db.Categories.Find(categoryId);
         if (category != null)
@@ -72,3 +78,4 @@ public class CategoryService : ICategoryService
             throw new Exception("Category not found."); 
         }
     }
+}

@@ -7,7 +7,6 @@ using System.Runtime.Intrinsics.Arm;
 
 public class ProductService : IProductService
 {
-    private IProductService _productService;
     readonly PosDbContext db;
     public ProductService(PosDbContext db)
     {

@@ -16,6 +16,7 @@ public class CategoryServiceController : Controller
         db = context;
     }
 
+    // Post: /CategoryService/addCategory
     [HttpPost]
     public IActionResult addCategory(Category c)
     {
@@ -25,8 +26,8 @@ public class CategoryServiceController : Controller
         }
         try
         {
-           var addedCategory = _categoryService.addCategory(c);
-            return Ok(new { message = "Category created successfully.", data = addedCategory });
+            _categoryService.addCategory(c);
+            return Ok(new { message = "Category created successfully.", data = c });
         }
         catch (Exception ex)
         {
@@ -61,8 +62,8 @@ public class CategoryServiceController : Controller
         }
         try
         {
-            var updatedCategory = _categoryService.updateCategory(id, c);
-            return Ok(new { message = "Category updated successfully.", data = updatedCategory });
+            _categoryService.updateCategory(id, c);
+            return Ok(new { message = "Category updated successfully.", data = c });
         }
         catch (Exception ex)
         {
