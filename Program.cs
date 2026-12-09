@@ -4,15 +4,15 @@ using project.Services.Implementation;
 using project.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-
+    
 public partial class Program
 {
     private static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
-
+            
         builder.Services.AddDbContext<PosDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+        options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
         // Add services to the container.
         builder.Services.AddControllersWithViews();
         builder.Services.AddDbContext<PosDbContext>();
@@ -21,7 +21,10 @@ public partial class Program
         builder.Services.AddScoped<ICategoryService, CategoryService>();
         builder.Services.AddScoped<IBranchServices, BranchServices>();
         builder.Services.AddScoped<IInventoryService, InventoryService>();
-        
+        builder.Services.AddScoped<ISupplierService, SupplierService>();
+       
+      
+
 
         var app = builder.Build();
 
