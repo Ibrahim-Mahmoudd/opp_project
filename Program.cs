@@ -17,6 +17,11 @@ public partial class Program
         builder.Services.AddControllersWithViews();
         builder.Services.AddDbContext<PosDbContext>();
         builder.Services.AddScoped<IUserService, UserService>();
+        builder.Services.AddScoped<IProductService, ProductService>();
+        builder.Services.AddScoped<ICategoryService, CategoryService>();
+        builder.Services.AddScoped<IBranchServices, BranchServices>();
+        builder.Services.AddScoped<IInventoryService, InventoryService>();
+        
 
         var app = builder.Build();
 

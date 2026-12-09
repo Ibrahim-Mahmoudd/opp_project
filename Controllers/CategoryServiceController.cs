@@ -34,6 +34,8 @@ public class CategoryServiceController : Controller
             return BadRequest(new { error = ex.Message });
         }
     }
+    
+    // GET: /CategoryService/deleteCategory/{id}
     [HttpGet]
     public IActionResult deleteCategory(int id)
     {
@@ -53,7 +55,8 @@ public class CategoryServiceController : Controller
         }
 
     }
-    [HttpGet]
+    
+    [HttpPost]
     public IActionResult updateCategory(int id, Category c)
     {
         if (!ModelState.IsValid)
@@ -70,6 +73,8 @@ public class CategoryServiceController : Controller
             return BadRequest(new { error = ex.Message });
         }
     }
+    
+    // GET: /CategoryService/searchCategory/{id}
     [HttpGet]
     public IActionResult searchCategory(int id)
     {
@@ -87,6 +92,8 @@ public class CategoryServiceController : Controller
             return BadRequest(new { error = ex.Message });
         }
     }
+
+    // GET: /CategoryService/viewAllCategories
     [HttpGet]
     public IActionResult viewAllCategories()
     {
@@ -104,6 +111,8 @@ public class CategoryServiceController : Controller
             return BadRequest(new { error = ex.Message });
         }
     }
+
+    // GET: /CategoryService/GetProductsByCategory/{categoryId}
     [HttpGet]
     public IActionResult GetProductsByCategory(int categoryId)
     {
