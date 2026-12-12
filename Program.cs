@@ -26,9 +26,9 @@ public partial class Program
         builder.Services.AddScoped<ICustomerService, CustomerService>();
         builder.Services.AddScoped<IStockTransferService, StockTransferService>();
         builder.Services.AddScoped<ISalesService, SalesService>();
-        
-       
-      
+        builder.Services.AddScoped<IPurchaseServices, PurchaseServices>();
+
+
 
 
         var app = builder.Build();
