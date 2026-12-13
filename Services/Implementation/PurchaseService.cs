@@ -46,11 +46,11 @@ public class PurchaseServices : IPurchaseServices
         }
 
         var existingDetail = db.Purchase_Details
-            .FirstOrDefault(d => d.PD_Id == purchase.P_Id && d.Product_P_Id == detail.Product_P_Id);
+            .FirstOrDefault(d => d.Purchase_P_Id == purchase.P_Id && d.Product_P_Id == detail.Product_P_Id);
 
         if (existingDetail != null)
         {
-            existingDetail.Quantity += detail.Quantity;
+            existingDetail.Quantity = (int.Parse(existingDetail.Quantity) + int.Parse(detail.Quantity)).ToString();
             existingDetail.Cost_Price= detail.Cost_Price;
             existingDetail.Line_Total = int.Parse(existingDetail.Quantity) * existingDetail.Cost_Price;
         }
