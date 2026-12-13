@@ -217,7 +217,7 @@ public partial class PosDbContext : DbContext
                 .HasConstraintName("FK_Purchase_Details_Product");
 
             entity.HasOne(d => d.Product_PNavigation).WithMany(p => p.Purchase_Details)
-                .HasForeignKey(d => d.Product_P_Id)
+                .HasForeignKey(d => d.Purchase_P_Id)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Purchase_Details_Purchase");
         });
