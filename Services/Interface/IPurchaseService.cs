@@ -8,7 +8,7 @@ public interface IPurchaseServices
     void AddPurchaseItem(Purchase_Detail detail);
     void RemovePurchaseItem(int purchaseItemId, int detailId);
     decimal CalculateTotal(int purchaseId);
-    void CompletePurchase(int purchaseId);
+    void CompletePurchase(int purchaseId, int branchId, int userId);
     void CancelPurchase(int purchaseId);
     Purchase GetPurchaseById(int id);
     List<Purchase> GetAllPurchases();
