@@ -1,7 +1,6 @@
 using project.Models;
 using project.Data;
 using project.Services.Interface;
-using Microsoft.EntityFrameworkCore.SqlServer;
 
 
 namespace project.Services.Implementation;
