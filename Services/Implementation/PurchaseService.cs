@@ -36,8 +36,7 @@ public class PurchaseServices : IPurchaseServices
         {
             throw new Exception("Purchase not found.");
         }
-
-    
+        if (purchase.Status != "Pending") throw new Exception("Items can only be changed while purchase is pending.");
 
         var product = db.Products.Find(detail.Product_P_Id);
         if (product == null)
@@ -51,13 +50,15 @@ public class PurchaseServices : IPurchaseServices
         if (existingDetail != null)
         {
             existingDetail.Quantity = (int.Parse(existingDetail.Quantity) + int.Parse(detail.Quantity)).ToString();
-            existingDetail.Cost_Price= detail.Cost_Price;
-            existingDetail.Line_Total = int.Parse(existingDetail.Quantity) * existingDetail.Cost_Price;
+            existingDetail.Cost_Price = detail.Cost_Price;
+            existingDetail.Discount = detail.Discount;
+            existingDetail.Tax_Amount = detail.Tax_Amount;
+            existingDetail.Line_Total = (int.Parse(existingDetail.Quantity) * existingDetail.Cost_Price) - existingDetail.Discount + existingDetail.Tax_Amount;
         }
         else
         {
             detail.Purchase_P_Id =purchase.P_Id;
-            detail.Line_Total = int.Parse(detail.Quantity) * detail.Cost_Price;
+            detail.Line_Total = (int.Parse(detail.Quantity) * detail.Cost_Price) - detail.Discount + detail.Tax_Amount;
             db.Purchase_Details.Add(detail);
         }
 
@@ -73,9 +74,9 @@ public class PurchaseServices : IPurchaseServices
             throw new Exception("Purchase not found.");
         }
 
-        if (purchase.Status == "Completed")
+        if (purchase.Status != "Pending")
         {
-            throw new Exception("Cannot remove item after completing purchase.");
+            throw new Exception("Items can only be removed while purchase is pending.");
         }
 
         var detail = db.Purchase_Details
@@ -102,7 +103,7 @@ public class PurchaseServices : IPurchaseServices
         var total = db.Purchase_Details
              .Where(d => d.Purchase_P_Id == purchaseId)
             .ToList()
-            .Sum(d => int.Parse(d.Quantity) * d.Cost_Price);
+            .Sum(d => d.Line_Total);
 
         purchase.Total_Amount = total;
         db.SaveChanges();
@@ -153,7 +154,7 @@ public class PurchaseServices : IPurchaseServices
             });
         }
 
-        purchase.Total_Amount = items.Sum(d => int.Parse(d.Quantity) * d.Cost_Price);
+        purchase.Total_Amount = items.Sum(d => d.Line_Total);
         purchase.Status = "Completed";
         db.SaveChanges();
         dbTransaction.Commit();
