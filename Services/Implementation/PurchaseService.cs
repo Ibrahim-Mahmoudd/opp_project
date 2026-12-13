@@ -1,7 +1,7 @@
 using project.Data;
 using project.Models;
 using project.Services.Interface;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 
 namespace project.Services.Implementation;
 
@@ -39,7 +39,7 @@ public class PurchaseServices : IPurchaseServices
 
     
 
-        var product = db.Products.Find(detail.PD_Id);
+        var product = db.Products.Find(detail.Product_P_Id);
         if (product == null)
         {
             throw new Exception("Product not found.");
