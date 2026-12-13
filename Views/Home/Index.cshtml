@@ -2,7 +2,10 @@
     ViewData["Title"] = "Dashboard";
     var sections = new[] {
         ("Branches", "Branch"), ("Categories", "Category"), ("Products", "Product"),
-        ("Customers", "Customer"), ("Suppliers", "Supplier"), ("Users", "User"), ("Roles", "Role")
+        ("Customers", "Customer"), ("Suppliers", "Supplier"), ("Users", "User"),
+        ("Roles", "Role"), ("Purchases", "Purchases"), ("Sales", "Sales"),
+        ("Inventory", "Inventory"), ("Inventory Transactions", "InventoryTransactions"),
+        ("Stock Transfers", "StockTransfers"), ("Payments", "Payments")
     };
 }
 <div class="p-5 mb-4 bg-light rounded-3">
@@ -11,8 +14,8 @@
 </div>
 <div class="row g-3">
 @foreach (var section in sections) {
-    <div class="col-md-4"><a class="text-decoration-none" asp-controller="@section.Item2" asp-action="Index">
-        <div class="card h-100 shadow-sm"><div class="card-body"><h5>@section.Item1</h5><span>Open section →</span></div></div>
+    <div class="col-sm-6 col-lg-4"><a class="text-decoration-none" asp-controller="@section.Item2" asp-action="Index">
+        <div class="card h-100 shadow-sm"><div class="card-body"><h5>@section.Item1</h5><span class="text-primary">Open section →</span></div></div>
     </a></div>
 }
 </div>
