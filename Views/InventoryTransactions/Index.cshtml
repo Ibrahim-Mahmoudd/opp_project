@@ -1,0 +1,3 @@
+@model IEnumerable<project.Models.Inv_Tran>
+@{ViewData["Title"]="Inventory Transactions";}<div class="d-flex justify-content-between mb-3"><h2>Inventory Transactions</h2><a asp-action="Create" class="btn btn-primary">New transaction</a></div>
+<table class="table table-striped"><thead><tr><th>ID</th><th>Type</th><th>Product</th><th>Branch</th><th>Quantity</th><th>Balance</th><th>Date</th><th></th></tr></thead><tbody>@foreach(var x in Model){<tr><td>@x.T_Id</td><td>@x.Trans_Type</td><td>@x.P_Id</td><td>@x.B_Id</td><td>@x.Quantity</td><td>@x.Current_Balance</td><td>@x.Created_At</td><td><a asp-action="Details" asp-route-id="@x.T_Id" class="btn btn-sm btn-outline-info">Details</a></td></tr>}</tbody></table>
