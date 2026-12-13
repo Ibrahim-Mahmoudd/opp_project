@@ -1,0 +1,9 @@
+@model project.Models.Sale
+@{ViewData["Title"]="New Sale";}<h2>New Sale</h2><form asp-action="Create" method="post"><div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3"><label asp-for="S_Id" class="form-label">Sale ID</label><input asp-for="S_Id" class="form-control"/></div>
+<div class="mb-3"><label asp-for="Sale_Date" class="form-label">Date</label><input asp-for="Sale_Date" type="date" class="form-control"/></div>
+<div class="mb-3"><label asp-for="C_Id" class="form-label">Customer</label><select asp-for="C_Id" asp-items="ViewBag.Customers" class="form-select"><option value="">-- Customer --</option></select></div>
+<div class="mb-3"><label asp-for="B_Id" class="form-label">Branch</label><select asp-for="B_Id" asp-items="ViewBag.Branches" class="form-select"><option value="">-- Branch --</option></select></div>
+<div class="mb-3"><label asp-for="User_Id" class="form-label">User</label><select asp-for="User_Id" asp-items="ViewBag.Users" class="form-select"><option value="">-- User --</option></select></div>
+<input asp-for="Status" type="hidden" value="Pending"/><input asp-for="Sub_Total" type="hidden" value="0"/><input asp-for="Discount" type="hidden" value="0"/><input asp-for="Tax_Amount" type="hidden" value="0"/><input asp-for="Grand_Total" type="hidden" value="0"/>
+<button class="btn btn-primary">Create sale</button> <a asp-action="Index" class="btn btn-secondary">Cancel</a></form>
