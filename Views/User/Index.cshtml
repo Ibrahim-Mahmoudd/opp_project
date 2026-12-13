@@ -1,0 +1,5 @@
+@model IEnumerable<project.Models.User>
+@{ViewData["Title"]="Users";}<div class="d-flex justify-content-between mb-3"><h2>Users</h2><a asp-action="Create" class="btn btn-primary">Add User</a></div>
+<table class="table table-striped"><thead><tr><th>ID</th><th>First name</th><th>Last name</th><th>Email</th><th>Phone</th><th>Role ID</th><th>Branch ID</th><th></th></tr></thead><tbody>
+@foreach(var x in Model){<tr><td>@x.User_Id</td><td>@x.F_Name</td><td>@x.L_Name</td><td>@x.Email</td><td>@x.Phone</td><td>@x.R_Id</td><td>@x.B_Id</td><td><a asp-action="Details" asp-route-id="@x.User_Id" class="btn btn-sm btn-outline-info">Details</a> <a asp-action="Edit" asp-route-id="@x.User_Id" class="btn btn-sm btn-outline-primary">Edit</a><form asp-action="Delete" asp-route-id="@x.User_Id" method="post" class="d-inline" onsubmit="return confirm('Delete user?')"><button class="btn btn-sm btn-outline-danger">Delete</button></form></td></tr>}
+</tbody></table>
