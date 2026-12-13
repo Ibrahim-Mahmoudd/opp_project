@@ -134,13 +134,13 @@ public class PurchaseServices : IPurchaseServices
                 inventory = new Inventory
                 {
                     Inv_Id = ++nextInventoryId, P_Id = item.Product_P_Id, B_Id = branchId,
-                    Quantity = "0", Last_Update = DateTime.UtcNow.DayNumber
+                    Quantity = "0", Last_Update = DateOnly.FromDateTime(DateTime.UtcNow).DayNumber
                 };
                 db.Inventories.Add(inventory);
             }
             var newBalance = int.Parse(inventory.Quantity) + quantity;
             inventory.Quantity = newBalance.ToString();
-            inventory.Last_Update = DateTime.UtcNow.DayNumber;
+            inventory.Last_Update = DateOnly.FromDateTime(DateTime.UtcNow).DayNumber;
 
             var product = db.Products.Find(item.Product_P_Id);
             if (product != null) product.Cost_Price = item.Cost_Price;
@@ -183,7 +183,7 @@ public class PurchaseServices : IPurchaseServices
                 if (current < quantity) throw new Exception("Insufficient stock to cancel this completed purchase.");
                 var balance = current - quantity;
                 inventory.Quantity = balance.ToString();
-                inventory.Last_Update = DateTime.UtcNow.DayNumber;
+                inventory.Last_Update = DateOnly.FromDateTime(DateTime.UtcNow).DayNumber;
                 db.Inv_Trans.Add(new Inv_Tran
                 {
                     T_Id = ++nextTransactionId, P_Id = original.P_Id, B_Id = original.B_Id,
