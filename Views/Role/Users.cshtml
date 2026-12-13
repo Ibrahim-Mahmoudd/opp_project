@@ -1,0 +1,2 @@
+@model IEnumerable<project.Models.User>
+@{ViewData["Title"]="Role Users";}<h2>Users assigned to @ViewBag.Role.R_Name</h2><table class="table table-striped"><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th></tr></thead><tbody>@foreach(var u in Model){<tr><td>@u.User_Id</td><td>@u.F_Name @u.L_Name</td><td>@u.Email</td><td>@u.Phone</td></tr>}</tbody></table><a asp-action="Index" class="btn btn-secondary">Back</a>
