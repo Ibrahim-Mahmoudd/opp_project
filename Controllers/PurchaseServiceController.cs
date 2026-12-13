@@ -1,157 +1,79 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using project.Data;
 using project.Models;
 using project.Services.Interface;
 
 namespace project.Controllers;
 
-[ApiController]
-[Route("api/[controller]")]
-public class PurchasesController : ControllerBase
+public class PurchasesController : Controller
 {
-    private readonly IPurchaseServices purchaseServices;
+    private readonly IPurchaseServices service;
+    private readonly PosDbContext db;
+    public PurchasesController(IPurchaseServices service, PosDbContext db) { this.service=service; this.db=db; }
 
-    public PurchasesController(IPurchaseServices purchaseServices)
-    {
-        this.purchaseServices = purchaseServices;
-    }
+    [HttpGet]
+    public IActionResult Index() => View(service.GetAllPurchases());
 
-    [HttpPost]
-    public IActionResult CreatePurchase([FromBody] Purchase purchase)
-    {
-        try
-        {
-            var created = purchaseServices.CreatePurchase(purchase);
-            return Ok(created);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(ex.Message);
-        }
-    }
-
-    [HttpPost("items")]
-    public IActionResult AddPurchaseItem([FromBody] Purchase_Detail detail)
+    [HttpGet]
+    public IActionResult Details(int id)
     {
         try
         {
-            purchaseServices.AddPurchaseItem(detail);
-            return Ok("Purchase item added successfully.");
+            var purchase=service.GetPurchaseById(id);
+            ViewBag.Items=db.Purchase_Details.Include(x=>x.Product_P).Where(x=>x.Purchase_P_Id==id).AsNoTracking().ToList();
+            return View(purchase);
         }
-        catch (Exception ex)
-        {
-            return BadRequest(ex.Message);
-        }
-    }
-
-    [HttpDelete("{purchaseId}/items/{detailId}")]
-    public IActionResult RemovePurchaseItem(int purchaseId, int detailId)
-    {
-        try
-        {
-            purchaseServices.RemovePurchaseItem(purchaseId, detailId);
-            return Ok("Purchase item removed successfully.");
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(ex.Message);
-        }
-    }
-
-    [HttpGet("{purchaseId}/calculate-total")]
-    public IActionResult CalculateTotal(int purchaseId)
-    {
-        try
-        {
-            var total = purchaseServices.CalculateTotal(purchaseId);
-            return Ok(total);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(ex.Message);
-        }
-    }
-
-    [HttpPost("{purchaseId}/complete")]
-    public IActionResult CompletePurchase(int purchaseId)
-    {
-        try
-        {
-            purchaseServices.CompletePurchase(purchaseId);
-            return Ok("Purchase completed successfully.");
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(ex.Message);
-        }
-    }
-
-    [HttpPost("{purchaseId}/cancel")]
-    public IActionResult CancelPurchase(int purchaseId)
-    {
-        try
-        {
-            purchaseServices.CancelPurchase(purchaseId);
-            return Ok("Purchase cancelled successfully.");
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(ex.Message);
-        }
-    }
-
-    [HttpGet("{id}")]
-    public IActionResult GetPurchaseById(int id)
-    {
-        try
-        {
-            var purchase = purchaseServices.GetPurchaseById(id);
-            return Ok(purchase);
-        }
-        catch (Exception ex)
-        {
-            return NotFound(ex.Message);
-        }
+        catch { return NotFound(); }
     }
 
     [HttpGet]
-    public IActionResult GetAllPurchases()
+    public IActionResult Create() { LoadSuppliers(); return View(); }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public IActionResult Create(Purchase model)
     {
-        try
-        {
-            var purchases = purchaseServices.GetAllPurchases();
-            return Ok(purchases);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(ex.Message);
-        }
+        if(!ModelState.IsValid) { LoadSuppliers(); return View(model); }
+        try { service.CreatePurchase(model); TempData["Success"]="Purchase created."; return RedirectToAction(nameof(Details),new{id=model.P_Id}); }
+        catch(Exception ex) { ModelState.AddModelError("",ex.Message); LoadSuppliers(); return View(model); }
     }
 
-    [HttpGet("supplier/{supplierId}")]
-    public IActionResult GetPurchasesBySupplier(int supplierId)
+    [HttpGet]
+    public IActionResult AddItem(int purchaseId) { ViewBag.PurchaseId=purchaseId; LoadProducts(); return View(new Purchase_Detail{Purchase_P_Id=purchaseId}); }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public IActionResult AddItem(Purchase_Detail model)
     {
-        try
-        {
-            var purchases = purchaseServices.GetPurchasesBySupplier(supplierId);
-            return Ok(purchases);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(ex.Message);
-        }
+        if(!ModelState.IsValid) { ViewBag.PurchaseId=model.Purchase_P_Id; LoadProducts(); return View(model); }
+        try { service.AddPurchaseItem(model); TempData["Success"]="Item added."; return RedirectToAction(nameof(Details),new{id=model.Purchase_P_Id}); }
+        catch(Exception ex) { ModelState.AddModelError("",ex.Message); ViewBag.PurchaseId=model.Purchase_P_Id; LoadProducts(); return View(model); }
     }
 
-    [HttpGet("branch/{branchId}")]
-    public IActionResult GetPurchasesByBranch(int branchId)
+    [HttpPost, ValidateAntiForgeryToken]
+    public IActionResult RemoveItem(int purchaseId,int detailId)
     {
-        try
-        {
-            var purchases = purchaseServices.GetPurchasesByBranch(branchId);
-            return Ok(purchases);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(ex.Message);
-        }
+        try { service.RemovePurchaseItem(purchaseId,detailId); TempData["Success"]="Item removed."; }
+        catch(Exception ex) { TempData["Error"]=ex.Message; }
+        return RedirectToAction(nameof(Details),new{id=purchaseId});
     }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public IActionResult Complete(int id)
+    {
+        try { service.CompletePurchase(id); TempData["Success"]="Purchase completed."; }
+        catch(Exception ex) { TempData["Error"]=ex.Message; }
+        return RedirectToAction(nameof(Details),new{id});
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public IActionResult Cancel(int id)
+    {
+        try { service.CancelPurchase(id); TempData["Success"]="Purchase cancelled."; }
+        catch(Exception ex) { TempData["Error"]=ex.Message; }
+        return RedirectToAction(nameof(Details),new{id});
+    }
+
+    private void LoadSuppliers() => ViewBag.Suppliers=new SelectList(db.Suppliers.AsNoTracking().ToList(),"S_Id","S_Name");
+    private void LoadProducts() => ViewBag.Products=new SelectList(db.Products.AsNoTracking().ToList(),"P_Id","P_Name");
 }
