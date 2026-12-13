@@ -23,6 +23,7 @@ public class PurchasesController : Controller
         {
             var purchase=service.GetPurchaseById(id);
             ViewBag.Items=db.Purchase_Details.Include(x=>x.Product_P).Where(x=>x.Purchase_P_Id==id).AsNoTracking().ToList();
+            LoadCompletionLists();
             return View(purchase);
         }
         catch { return NotFound(); }
@@ -59,9 +60,9 @@ public class PurchasesController : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public IActionResult Complete(int id)
+    public IActionResult Complete(int id, int branchId, int userId)
     {
-        try { service.CompletePurchase(id); TempData["Success"]="Purchase completed."; }
+        try { service.CompletePurchase(id, branchId, userId); TempData["Success"]="Purchase completed."; }
         catch(Exception ex) { TempData["Error"]=ex.Message; }
         return RedirectToAction(nameof(Details),new{id});
     }
@@ -76,4 +77,9 @@ public class PurchasesController : Controller
 
     private void LoadSuppliers() => ViewBag.Suppliers=new SelectList(db.Suppliers.AsNoTracking().ToList(),"S_Id","S_Name");
     private void LoadProducts() => ViewBag.Products=new SelectList(db.Products.AsNoTracking().ToList(),"P_Id","P_Name");
+    private void LoadCompletionLists()
+    {
+        ViewBag.Branches=new SelectList(db.Branches.AsNoTracking().ToList(),"B_Id","B_Name");
+        ViewBag.Users=new SelectList(db.Users.AsNoTracking().Select(u=>new {u.User_Id, Name=u.F_Name+" "+u.L_Name}).ToList(),"User_Id","Name");
+    }
 }
