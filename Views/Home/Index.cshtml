@@ -1,6 +1,6 @@
 @{
     ViewData["Title"] = "Dashboard";
-    var sections = new[] {
+    var dashboardItems = new[] {
         ("Branches", "Branch"), ("Categories", "Category"), ("Products", "Product"),
         ("Customers", "Customer"), ("Suppliers", "Supplier"), ("Users", "User"),
         ("Roles", "Role"), ("Purchases", "Purchases"), ("Sales", "Sales"),
@@ -13,9 +13,9 @@
     <p class="fs-5">Manage your store operations from one dashboard.</p>
 </div>
 <div class="row g-3">
-@foreach (var section in sections) {
-    <div class="col-sm-6 col-lg-4"><a class="text-decoration-none" asp-controller="@section.Item2" asp-action="Index">
-        <div class="card h-100 shadow-sm"><div class="card-body"><h5>@section.Item1</h5><span class="text-primary">Open section →</span></div></div>
+@foreach (var dashboardItem in dashboardItems) {
+    <div class="col-sm-6 col-lg-4"><a class="text-decoration-none" asp-controller="@dashboardItem.Item2" asp-action="Index">
+        <div class="card h-100 shadow-sm"><div class="card-body"><h5>@dashboardItem.Item1</h5><span class="text-primary">Open dashboardItem →</span></div></div>
     </a></div>
 }
 </div>
