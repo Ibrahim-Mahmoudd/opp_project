@@ -1,0 +1,8 @@
+@model project.Models.Purchase
+@{ViewData["Title"]="New Purchase";}<h2>New Purchase</h2>
+<form asp-action="Create" method="post"><div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3"><label asp-for="P_Id" class="form-label">Purchase ID</label><input asp-for="P_Id" class="form-control"/></div>
+<div class="mb-3"><label asp-for="P_Date" class="form-label">Date</label><input asp-for="P_Date" type="date" class="form-control"/></div>
+<div class="mb-3"><label asp-for="S_Id" class="form-label">Supplier</label><select asp-for="S_Id" asp-items="ViewBag.Suppliers" class="form-select"><option value="">-- Select supplier --</option></select></div>
+<input asp-for="Status" type="hidden" value="Pending"/><input asp-for="Total_Amount" type="hidden" value="0"/><input asp-for="Paid_Amount" type="hidden" value="0"/>
+<button class="btn btn-primary">Create</button> <a asp-action="Index" class="btn btn-secondary">Cancel</a></form>
