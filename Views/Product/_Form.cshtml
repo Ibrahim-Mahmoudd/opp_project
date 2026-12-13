@@ -1,0 +1,8 @@
+@model project.Models.Product
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3"><label asp-for="P_Id" class="form-label">Product ID</label><input asp-for="P_Id" class="form-control"/></div>
+<div class="mb-3"><label asp-for="P_Name" class="form-label">Name</label><input asp-for="P_Name" class="form-control"/></div>
+<div class="mb-3"><label asp-for="Cost_Price" class="form-label">Cost price</label><input asp-for="Cost_Price" class="form-control"/></div>
+<div class="mb-3"><label asp-for="Selling_Price" class="form-label">Selling price</label><input asp-for="Selling_Price" class="form-control"/></div>
+<div class="mb-3"><label asp-for="Tax_Rate" class="form-label">Tax rate</label><input asp-for="Tax_Rate" class="form-control"/></div>
+<div class="mb-3"><label asp-for="C_Id" class="form-label">Category</label><select asp-for="C_Id" asp-items="ViewBag.Categories" class="form-select"><option value="">-- Select category --</option></select></div>
