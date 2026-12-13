@@ -1,0 +1,6 @@
+@model project.Models.Customer
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3"><label asp-for="C_Id" class="form-label">Customer ID</label><input asp-for="C_Id" class="form-control"/></div>
+<div class="mb-3"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control"/><span asp-validation-for="Name" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control"/></div>
+<div class="mb-3"><label asp-for="Address" class="form-label"></label><input asp-for="Address" class="form-control"/></div>
