@@ -1,0 +1,5 @@
+@model project.Models.Category
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3"><label asp-for="C_Id" class="form-label">Category ID</label><input asp-for="C_Id" class="form-control" /></div>
+<div class="mb-3"><label asp-for="C_Name" class="form-label">Name</label><input asp-for="C_Name" class="form-control" /><span asp-validation-for="C_Name" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="Description" class="form-label"></label><input asp-for="Description" class="form-control" /></div>
