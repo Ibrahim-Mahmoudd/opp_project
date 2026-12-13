@@ -1,0 +1,9 @@
+@model project.Models.Branch
+@{ ViewData["Title"] = "Branch Details"; }
+<h2>Branch Details</h2>
+<dl class="row">
+<dt class="col-sm-3">ID</dt><dd class="col-sm-9">@Model.B_Id</dd><dt class="col-sm-3">Name</dt><dd class="col-sm-9">@Model.B_Name</dd>
+<dt class="col-sm-3">Phone</dt><dd class="col-sm-9">@Model.Phone</dd><dt class="col-sm-3">Address</dt><dd class="col-sm-9">@Model.Address</dd>
+<dt class="col-sm-3">Email</dt><dd class="col-sm-9">@Model.Email</dd><dt class="col-sm-3">Manager ID</dt><dd class="col-sm-9">@Model.Manager_Id</dd>
+</dl>
+<a asp-action="Edit" asp-route-id="@Model.B_Id" class="btn btn-primary">Edit</a> <a asp-action="Index" class="btn btn-secondary">Back</a>
