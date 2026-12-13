@@ -1,0 +1,2 @@
+@model project.Models.Role
+@{ViewData["Title"]="Role Details";}<h2>Role Details</h2><dl class="row"><dt class="col-sm-3">ID</dt><dd class="col-sm-9">@Model.R_Id</dd><dt class="col-sm-3">Name</dt><dd class="col-sm-9">@Model.R_Name</dd><dt class="col-sm-3">Description</dt><dd class="col-sm-9">@Model.Description</dd></dl><a asp-action="Edit" asp-route-id="@Model.R_Id" class="btn btn-primary">Edit</a> <a asp-action="Index" class="btn btn-secondary">Back</a>
