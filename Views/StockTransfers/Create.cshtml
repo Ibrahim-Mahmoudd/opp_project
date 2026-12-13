@@ -1,0 +1,8 @@
+@model project.Models.Stock_Tran
+@{ViewData["Title"]="New Stock Transfer";}<h2>New Stock Transfer</h2><form asp-action="Create" method="post"><div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3"><label asp-for="Trans_Id" class="form-label">Transfer ID</label><input asp-for="Trans_Id" class="form-control"/></div>
+<div class="mb-3"><label asp-for="Trans_Date" class="form-label">Date</label><input asp-for="Trans_Date" type="date" class="form-control"/></div>
+<div class="mb-3"><label asp-for="From_B_Id" class="form-label">Source reference (Purchase ID)</label><input asp-for="From_B_Id" class="form-control"/></div>
+<div class="mb-3"><label asp-for="To_B_Id" class="form-label">Destination branch ID</label><input asp-for="To_B_Id" class="form-control"/></div>
+<input asp-for="Status" type="hidden" value="Pending"/>
+<button class="btn btn-primary">Create</button> <a asp-action="Index" class="btn btn-secondary">Cancel</a></form>
