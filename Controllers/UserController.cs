@@ -1,119 +1,40 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using project.Data;
 using project.Models;
 using project.Services.Interface;
 namespace project.Controllers;
-
 public class UserController : Controller
 {
-    private readonly IUserService _userService;
-
-    public UserController(IUserService userService)
+    private readonly IUserService service; private readonly PosDbContext db;
+    public UserController(IUserService service, PosDbContext db) { this.service=service; this.db=db; }
+    public IActionResult Index() => View(service.GetAllUsers());
+    public IActionResult Details(int id) { var user=service.searchUser(id); return user==null ? NotFound() : View(user); }
+    [HttpGet] public IActionResult Create() { LoadLists(); return View(); }
+    [HttpPost, ValidateAntiForgeryToken] public IActionResult Create(User model)
     {
-        _userService = userService;
+        if(!ModelState.IsValid) { LoadLists(); return View(model); }
+        try { service.addUser(model); TempData["Success"]="User created."; return RedirectToAction(nameof(Index)); }
+        catch(Exception ex) { ModelState.AddModelError("",ex.Message); LoadLists(); return View(model); }
     }
-
-    // GET: /User/Index
-    [HttpGet]
-    public IActionResult Index()
+    [HttpGet] public IActionResult Edit(int id) { var user=service.searchUser(id); if(user==null)return NotFound(); LoadLists(); return View(user); }
+    [HttpPost, ValidateAntiForgeryToken] public IActionResult Edit(int id, User model)
     {
-        var users = _userService.GetAllUsers();
-        return Ok(users);
+        if(id!=model.User_Id)return BadRequest();
+        if(!ModelState.IsValid){LoadLists();return View(model);}
+        try{service.updateUser(id,model);TempData["Success"]="User updated.";return RedirectToAction(nameof(Index));}
+        catch(Exception ex){ModelState.AddModelError("",ex.Message);LoadLists();return View(model);}
     }
-
-    // GET: /User/Details/5
-    [HttpGet]
-    public IActionResult Details(int id)
+    [HttpPost, ValidateAntiForgeryToken] public IActionResult Delete(int id)
     {
-        var user = _userService.searchUser(id);
-        if (user == null)
-        {
-            return NotFound(new { message = "User not found." });
-        }
-        return Ok(user);
+        try{service.deleteUser(id);TempData["Success"]="User deleted.";}
+        catch(Exception ex){TempData["Error"]=ex.Message;}
+        return RedirectToAction(nameof(Index));
     }
-
-    // POST: /User/Create
-    [HttpPost]
-    public IActionResult Create(User u)
+    private void LoadLists()
     {
-        if (!ModelState.IsValid)
-        {
-            return BadRequest(ModelState);
-        }
-
-        try
-        {
-            _userService.addUser(u);
-            return Ok(new { message = "User created successfully.", data = u });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { error = ex.Message });
-        }
-    }
-
-    // POST: /User/Edit/5
-    [HttpPost]
-    public IActionResult Edit(int id, User u)
-    {
-        if (!ModelState.IsValid)
-        {
-            return BadRequest(ModelState);
-        }
-
-        try
-        {
-            _userService.updateUser(id, u);
-            return Ok(new { message = "User updated successfully.", data = u });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { error = ex.Message });
-        }
-    }
-
-    // POST: /User/Delete/5
-    [HttpPost]
-    public IActionResult Delete(int id)
-    {
-        try
-        {
-            _userService.deleteUser(id);
-            return Ok(new { message = "User deleted successfully." });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { error = ex.Message });
-        }
-    }
-
-    // POST: /User/AssignRole
-    [HttpPost]
-    public IActionResult AssignRole(int userId, string roleName)
-    {
-        try
-        {
-            _userService.AssignRoleToUser(userId, roleName);
-            return Ok(new { message = $"Role '{roleName}' assigned successfully." });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { error = ex.Message });
-        }
-    }
-
-    // POST: /User/AssignBranch
-    [HttpPost]
-    public IActionResult AssignBranch(int userId, int branchId)
-    {
-        try
-        {
-            _userService.AssignBranchToUser(userId, branchId);
-            return Ok(new { message = $"Branch '{branchId}' assigned successfully." });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { error = ex.Message });
-        }
+        ViewBag.Roles=new SelectList(db.Roles.AsNoTracking().ToList(),"R_Id","R_Name");
+        ViewBag.Branches=new SelectList(db.Branches.AsNoTracking().ToList(),"B_Id","B_Name");
     }
 }
