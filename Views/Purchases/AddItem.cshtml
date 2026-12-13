@@ -1,0 +1,11 @@
+@model project.Models.Purchase_Detail
+@{ViewData["Title"]="Add Purchase Item";}<h2>Add item to purchase #@ViewBag.PurchaseId</h2>
+<form asp-action="AddItem" method="post"><div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<input asp-for="Purchase_P_Id" type="hidden"/>
+<div class="mb-3"><label asp-for="PD_Id" class="form-label">Detail ID</label><input asp-for="PD_Id" class="form-control"/></div>
+<div class="mb-3"><label asp-for="Product_P_Id" class="form-label">Product</label><select asp-for="Product_P_Id" asp-items="ViewBag.Products" class="form-select"><option value="">-- Select product --</option></select></div>
+<div class="mb-3"><label asp-for="Quantity" class="form-label"></label><input asp-for="Quantity" class="form-control"/></div>
+<div class="mb-3"><label asp-for="Cost_Price" class="form-label">Cost price</label><input asp-for="Cost_Price" class="form-control"/></div>
+<div class="mb-3"><label asp-for="Discount" class="form-label"></label><input asp-for="Discount" class="form-control"/></div>
+<div class="mb-3"><label asp-for="Tax_Amount" class="form-label">Tax amount</label><input asp-for="Tax_Amount" class="form-control"/></div>
+<button class="btn btn-primary">Add item</button> <a asp-action="Details" asp-route-id="@Model.Purchase_P_Id" class="btn btn-secondary">Cancel</a></form>
