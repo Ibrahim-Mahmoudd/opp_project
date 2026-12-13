@@ -1,0 +1,9 @@
+@model project.Models.Sale_Detail
+@{ViewData["Title"]="Add Sale Item";}<h2>Add Sale Item</h2><form asp-action="AddItem" method="post"><div asp-validation-summary="ModelOnly" class="text-danger"></div><input asp-for="S_Id" type="hidden"/>
+<div class="mb-3"><label asp-for="SD_Id" class="form-label">Detail ID</label><input asp-for="SD_Id" class="form-control"/></div>
+<div class="mb-3"><label asp-for="P_Id" class="form-label">Product</label><select asp-for="P_Id" asp-items="ViewBag.Products" class="form-select"><option value="">-- Product --</option></select></div>
+<div class="mb-3"><label asp-for="Quantity" class="form-label"></label><input asp-for="Quantity" class="form-control"/></div>
+<div class="mb-3"><label asp-for="Unit_Price" class="form-label">Unit price</label><input asp-for="Unit_Price" class="form-control"/></div>
+<div class="mb-3"><label asp-for="Discount" class="form-label"></label><input asp-for="Discount" class="form-control"/></div>
+<div class="mb-3"><label asp-for="Tax_Amount" class="form-label">Tax amount</label><input asp-for="Tax_Amount" class="form-control"/></div>
+<button class="btn btn-primary">Add item</button> <a asp-action="Details" asp-route-id="@Model.S_Id" class="btn btn-secondary">Cancel</a></form>
