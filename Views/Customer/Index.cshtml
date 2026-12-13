@@ -1,0 +1,9 @@
+@model IEnumerable<project.Models.Customer>
+@{ViewData["Title"]="Customers";}
+<div class="d-flex justify-content-between mb-3"><h2>Customers</h2><a asp-action="Create" class="btn btn-primary">Add Customer</a></div>
+<table class="table table-striped"><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Address</th><th></th></tr></thead><tbody>
+@foreach(var x in Model){<tr><td>@x.C_Id</td><td>@x.Name</td><td>@x.Phone</td><td>@x.Address</td><td>
+<a asp-action="Details" asp-route-id="@x.C_Id" class="btn btn-sm btn-outline-info">Details</a> <a asp-action="Edit" asp-route-id="@x.C_Id" class="btn btn-sm btn-outline-primary">Edit</a>
+<form asp-action="Delete" asp-route-id="@x.C_Id" method="post" class="d-inline" onsubmit="return confirm('Delete customer?')"><button class="btn btn-sm btn-outline-danger">Delete</button></form>
+</td></tr>}
+</tbody></table>
