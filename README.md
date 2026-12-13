@@ -7,7 +7,7 @@
 
 ## Clone and run
 ```bash
-git clone https://github.com/Ibrahim-Mahmoudd/opp_project.git
+git clone -b mvc-conversion https://github.com/Ibrahim-Mahmoudd/opp_project.git
 cd opp_project
 dotnet restore
 dotnet run
