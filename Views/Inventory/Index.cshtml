@@ -1,0 +1,5 @@
+@model IEnumerable<project.Models.Inventory>
+@{ViewData["Title"]="Inventory";}
+<h2>Inventory</h2>
+<form method="get" class="row g-2 mb-3"><div class="col-auto"><input name="branchId" type="number" class="form-control" placeholder="Branch ID"/></div><div class="col-auto"><button formaction="@Url.Action("ByBranch")" class="btn btn-outline-primary">Filter by branch</button></div><div class="col-auto"><input name="productId" type="number" class="form-control" placeholder="Product ID"/></div><div class="col-auto"><button formaction="@Url.Action("ByProduct")" class="btn btn-outline-primary">Filter by product</button></div><div class="col-auto"><a asp-action="LowStock" class="btn btn-outline-warning">Low stock</a></div></form>
+<table class="table table-striped"><thead><tr><th>Inventory ID</th><th>Product ID</th><th>Branch ID</th><th>Quantity</th><th>Last update</th></tr></thead><tbody>@foreach(var x in Model){<tr><td>@x.Inv_Id</td><td>@x.P_Id</td><td>@x.B_Id</td><td>@x.Quantity</td><td>@x.Last_Update</td></tr>}</tbody></table>
