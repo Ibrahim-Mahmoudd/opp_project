@@ -1,0 +1,10 @@
+@model project.Models.Purchase
+@{ViewData["Title"]="Purchase Details"; var items=ViewBag.Items as IEnumerable<project.Models.Purchase_Detail> ?? Enumerable.Empty<project.Models.Purchase_Detail>();}
+<div class="d-flex justify-content-between"><h2>Purchase #@Model.P_Id</h2><a asp-action="Index" class="btn btn-secondary">Back</a></div>
+<dl class="row"><dt class="col-sm-3">Date</dt><dd class="col-sm-9">@Model.P_Date</dd><dt class="col-sm-3">Supplier</dt><dd class="col-sm-9">@Model.S_Id</dd><dt class="col-sm-3">Status</dt><dd class="col-sm-9">@Model.Status</dd><dt class="col-sm-3">Total</dt><dd class="col-sm-9">@Model.Total_Amount</dd><dt class="col-sm-3">Paid</dt><dd class="col-sm-9">@Model.Paid_Amount</dd></dl>
+<div class="d-flex gap-2 mb-3"><a asp-action="AddItem" asp-route-purchaseId="@Model.P_Id" class="btn btn-primary">Add item</a>
+<form asp-action="Complete" asp-route-id="@Model.P_Id" method="post"><button class="btn btn-success" disabled="@(Model.Status=="Completed" || Model.Status=="Cancelled")">Complete</button></form>
+<form asp-action="Cancel" asp-route-id="@Model.P_Id" method="post" onsubmit="return confirm('Cancel this purchase?')"><button class="btn btn-outline-danger" disabled="@(Model.Status=="Cancelled")">Cancel purchase</button></form></div>
+<h4>Items</h4><table class="table table-striped"><thead><tr><th>Detail ID</th><th>Product ID</th><th>Quantity</th><th>Cost</th><th>Line total</th><th></th></tr></thead><tbody>
+@foreach(var item in items){<tr><td>@item.PD_Id</td><td>@item.Product_P_Id</td><td>@item.Quantity</td><td>@item.Cost_Price</td><td>@item.Line_Total</td><td><form asp-action="RemoveItem" method="post"><input type="hidden" name="purchaseId" value="@Model.P_Id"/><input type="hidden" name="detailId" value="@item.PD_Id"/><button class="btn btn-sm btn-outline-danger">Remove</button></form></td></tr>}
+</tbody></table>
