@@ -100,7 +100,8 @@ public class PurchaseServices : IPurchaseServices
         }
 
         var total = db.Purchase_Details
-            .Where(d => d.Purchase_P_Id == purchaseId)
+             .Where(d => d.Purchase_P_Id == purchaseId)
+            .ToList()
             .Sum(d => int.Parse(d.Quantity) * d.Cost_Price);
 
         purchase.Total_Amount = total;
@@ -108,118 +109,93 @@ public class PurchaseServices : IPurchaseServices
         return total;
     }
 
-    public void CompletePurchase(int purchaseId)
+    public void CompletePurchase(int purchaseId, int branchId, int userId)
     {
-        var purchase = db.Purchases.Find(purchaseId);
-        if (purchase == null)
-        {
-            throw new Exception("Purchase not found.");
-        }
+        using var dbTransaction = db.Database.BeginTransaction();
+        var purchase = db.Purchases.Find(purchaseId) ?? throw new Exception("Purchase not found.");
+        if (purchase.Status == "Completed") throw new Exception("Purchase is already completed.");
+        if (purchase.Status == "Cancelled") throw new Exception("Cannot complete a cancelled purchase.");
+        if (!db.Branches.Any(b => b.B_Id == branchId)) throw new Exception("Branch not found.");
+        if (!db.Users.Any(u => u.User_Id == userId)) throw new Exception("User not found.");
 
-        if (purchase.Status == "Completed")
-        {
-            throw new Exception("Purchase is already completed.");
-        }
+        var items = db.Purchase_Details.Where(d => d.Purchase_P_Id == purchaseId).ToList();
+        if (items.Count == 0) throw new Exception("Purchase has no items.");
 
-        if (purchase.Status == "Cancelled")
-        {
-            throw new Exception("Cannot complete a cancelled purchase.");
-        }
-
-        var items = db.Purchase_Details
-            .Where(d => d.Purchase_P_Id == purchaseId)
-            .ToList();
-
-        if (items.Count == 0)
-        {
-            throw new Exception("Purchase has no items.");
-        }
+        var nextInventoryId = db.Inventories.Select(i => (int?)i.Inv_Id).Max() ?? 0;
+        var nextTransactionId = db.Inv_Trans.Select(t => (int?)t.T_Id).Max() ?? 0;
 
         foreach (var item in items)
         {
-            var inventory = db.Inventories
-                .FirstOrDefault(i => i.P_Id == item.Product_P_Id);
-
+            var quantity = int.Parse(item.Quantity);
+            if (quantity <= 0) throw new Exception("Item quantity must be greater than zero.");
+            var inventory = db.Inventories.FirstOrDefault(i => i.P_Id == item.Product_P_Id && i.B_Id == branchId);
             if (inventory == null)
             {
                 inventory = new Inventory
                 {
-                    P_Id = item.Product_P_Id,
-                    
-                    Quantity = "0"
+                    Inv_Id = ++nextInventoryId, P_Id = item.Product_P_Id, B_Id = branchId,
+                    Quantity = "0", Last_Update = DateTime.UtcNow.DayNumber
                 };
                 db.Inventories.Add(inventory);
             }
-
-            inventory.Quantity = (int.Parse(inventory.Quantity) + int.Parse(item.Quantity)).ToString();
+            var newBalance = int.Parse(inventory.Quantity) + quantity;
+            inventory.Quantity = newBalance.ToString();
+            inventory.Last_Update = DateTime.UtcNow.DayNumber;
 
             var product = db.Products.Find(item.Product_P_Id);
-            if (product != null)
-            {
-                product.Cost_Price = item.Cost_Price;
-            }
+            if (product != null) product.Cost_Price = item.Cost_Price;
 
             db.Inv_Trans.Add(new Inv_Tran
             {
-                P_Id = item.Product_P_Id,
-
-                Quantity = item.Quantity,
-                Trans_Type = "Purchase",
-                Reference_Id = purchase.P_Id,
-                
+                T_Id = ++nextTransactionId, P_Id = item.Product_P_Id, B_Id = branchId,
+                User_Id = userId, Quantity = quantity.ToString(), Current_Balance = newBalance.ToString(),
+                Trans_Type = "Purchase", Reference_Id = purchaseId, Created_At = DateTime.UtcNow.ToString("O")
             });
         }
 
         purchase.Total_Amount = items.Sum(d => int.Parse(d.Quantity) * d.Cost_Price);
         purchase.Status = "Completed";
         db.SaveChanges();
+        dbTransaction.Commit();
     }
 
     public void CancelPurchase(int purchaseId)
     {
-        var purchase = db.Purchases.Find(purchaseId);
-        if (purchase == null)
-        {
-            throw new Exception("Purchase not found.");
-        }
-
-        if (purchase.Status == "Cancelled")
-        {
-            throw new Exception("Purchase is already cancelled.");
-        }
+        using var dbTransaction = db.Database.BeginTransaction();
+        var purchase = db.Purchases.Find(purchaseId) ?? throw new Exception("Purchase not found.");
+        if (purchase.Status == "Cancelled") throw new Exception("Purchase is already cancelled.");
 
         if (purchase.Status == "Completed")
         {
-            var items = db.Purchase_Details
-                .Where(d => d.Purchase_P_Id == purchaseId)
+            var originalTransactions = db.Inv_Trans
+                .Where(t => t.Reference_Id == purchaseId && t.Trans_Type == "Purchase")
                 .ToList();
+            if (originalTransactions.Count == 0)
+                throw new Exception("Cannot reverse this purchase because its inventory transaction history is missing.");
 
-            foreach (var item in items)
+            var nextTransactionId = db.Inv_Trans.Select(t => (int?)t.T_Id).Max() ?? 0;
+            foreach (var original in originalTransactions)
             {
-                var inventory = db.Inventories
-                    .FirstOrDefault(i => i.P_Id == item.Product_P_Id );
-
-                if (inventory == null || int.Parse(inventory.Quantity) < int.Parse(item.Quantity))
-                {
-                    throw new Exception("Insufficient inventory quantity to cancel completed purchase.");
-                }
-
-                inventory.Quantity = (int.Parse(inventory.Quantity) - int.Parse(item.Quantity)).ToString();
-
+                var inventory = db.Inventories.FirstOrDefault(i => i.P_Id == original.P_Id && i.B_Id == original.B_Id)
+                    ?? throw new Exception("Inventory record not found while reversing purchase.");
+                var quantity = int.Parse(original.Quantity);
+                var current = int.Parse(inventory.Quantity);
+                if (current < quantity) throw new Exception("Insufficient stock to cancel this completed purchase.");
+                var balance = current - quantity;
+                inventory.Quantity = balance.ToString();
+                inventory.Last_Update = DateTime.UtcNow.DayNumber;
                 db.Inv_Trans.Add(new Inv_Tran
                 {
-                    P_Id = item.Product_P_Id,
-                    Quantity = item.Quantity,
-                    Trans_Type = "CancelPurchase",
-                    Reference_Id = purchase.P_Id,
-                   
-                   
+                    T_Id = ++nextTransactionId, P_Id = original.P_Id, B_Id = original.B_Id,
+                    User_Id = original.User_Id, Quantity = quantity.ToString(), Current_Balance = balance.ToString(),
+                    Trans_Type = "CancelPurchase", Reference_Id = purchaseId, Created_At = DateTime.UtcNow.ToString("O")
                 });
             }
         }
 
         purchase.Status = "Cancelled";
         db.SaveChanges();
+        dbTransaction.Commit();
     }
 
     public Purchase GetPurchaseById(int id)
