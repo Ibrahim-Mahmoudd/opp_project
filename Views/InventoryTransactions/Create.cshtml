@@ -1,0 +1,12 @@
+@model project.Models.Inv_Tran
+@{ViewData["Title"]="Create Inventory Transaction";}<h2>Create Inventory Transaction</h2><form asp-action="Create" method="post"><div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3"><label asp-for="T_Id" class="form-label">Transaction ID</label><input asp-for="T_Id" class="form-control"/></div>
+<div class="mb-3"><label asp-for="Trans_Type" class="form-label">Type</label><input asp-for="Trans_Type" class="form-control"/></div>
+<div class="mb-3"><label asp-for="Quantity" class="form-label"></label><input asp-for="Quantity" class="form-control"/></div>
+<div class="mb-3"><label asp-for="Current_Balance" class="form-label">Current balance</label><input asp-for="Current_Balance" class="form-control"/></div>
+<div class="mb-3"><label asp-for="Reference_Id" class="form-label">Reference ID</label><input asp-for="Reference_Id" class="form-control"/></div>
+<div class="mb-3"><label asp-for="Created_At" class="form-label">Created at</label><input asp-for="Created_At" class="form-control"/></div>
+<div class="mb-3"><label asp-for="B_Id" class="form-label">Branch</label><select asp-for="B_Id" asp-items="ViewBag.Branches" class="form-select"><option value="">-- Branch --</option></select></div>
+<div class="mb-3"><label asp-for="P_Id" class="form-label">Product</label><select asp-for="P_Id" asp-items="ViewBag.Products" class="form-select"><option value="">-- Product --</option></select></div>
+<div class="mb-3"><label asp-for="User_Id" class="form-label">User</label><select asp-for="User_Id" asp-items="ViewBag.Users" class="form-select"><option value="">-- User --</option></select></div>
+<button class="btn btn-primary">Save</button> <a asp-action="Index" class="btn btn-secondary">Cancel</a></form>
