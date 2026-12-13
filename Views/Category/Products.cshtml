@@ -1,0 +1,2 @@
+@model IEnumerable<project.Models.Product>
+@{ViewData["Title"]="Category Products";}<h2>Products in @ViewBag.Category.C_Name</h2><table class="table table-striped"><thead><tr><th>ID</th><th>Name</th><th>Cost</th><th>Price</th><th>Tax</th></tr></thead><tbody>@foreach(var p in Model){<tr><td>@p.P_Id</td><td>@p.P_Name</td><td>@p.Cost_Price</td><td>@p.Selling_Price</td><td>@p.Tax_Rate</td></tr>}</tbody></table><a asp-action="Index" class="btn btn-secondary">Back</a>
