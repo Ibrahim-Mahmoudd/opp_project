@@ -1,9 +1,7 @@
 namespace project.Services.Implementation;
 using project.Models;
 using project.Services.Interface;
-using Microsoft.EntityFrameworkCore.SqlServer;
 using project.Data;
-using System.Runtime.Intrinsics.Arm;
 
 public class ProductService : IProductService
 {
