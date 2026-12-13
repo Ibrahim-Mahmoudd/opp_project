@@ -1,8 +1,18 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Dashboard";
+    var sections = new[] {
+        ("Branches", "Branch"), ("Categories", "Category"), ("Products", "Product"),
+        ("Customers", "Customer"), ("Suppliers", "Supplier"), ("Users", "User"), ("Roles", "Role")
+    };
 }
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="p-5 mb-4 bg-light rounded-3">
+    <h1 class="display-5 fw-bold">Store Management System</h1>
+    <p class="fs-5">Manage your store operations from one dashboard.</p>
+</div>
+<div class="row g-3">
+@foreach (var section in sections) {
+    <div class="col-md-4"><a class="text-decoration-none" asp-controller="@section.Item2" asp-action="Index">
+        <div class="card h-100 shadow-sm"><div class="card-body"><h5>@section.Item1</h5><span>Open section →</span></div></div>
+    </a></div>
+}
 </div>
