@@ -1,0 +1,8 @@
+@model project.Models.Branch
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3"><label asp-for="B_Id" class="form-label">Branch ID</label><input asp-for="B_Id" class="form-control" /><span asp-validation-for="B_Id" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="B_Name" class="form-label">Branch name</label><input asp-for="B_Name" class="form-control" /><span asp-validation-for="B_Name" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control" /><span asp-validation-for="Phone" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="Address" class="form-label"></label><input asp-for="Address" class="form-control" /><span asp-validation-for="Address" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="Manager_Id" class="form-label">Branch manager</label><select asp-for="Manager_Id" asp-items="ViewBag.Managers" class="form-select"><option value="">-- Select manager --</option></select><span asp-validation-for="Manager_Id" class="text-danger"></span></div>
