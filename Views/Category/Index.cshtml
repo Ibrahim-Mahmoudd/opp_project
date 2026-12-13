@@ -3,7 +3,7 @@
 <div class="d-flex justify-content-between mb-3"><h2>Categories</h2><a asp-action="Create" class="btn btn-primary">Add Category</a></div>
 <table class="table table-striped"><thead><tr><th>ID</th><th>Name</th><th>Description</th><th></th></tr></thead><tbody>
 @foreach(var x in Model){<tr><td>@x.C_Id</td><td>@x.C_Name</td><td>@x.Description</td><td>
-<a asp-action="Details" asp-route-id="@x.C_Id" class="btn btn-sm btn-outline-info">Details</a>
+<a asp-action="Details" asp-route-id="@x.C_Id" class="btn btn-sm btn-outline-info">Details</a> <a asp-action="Products" asp-route-id="@x.C_Id" class="btn btn-sm btn-outline-success">Products</a>
 <a asp-action="Edit" asp-route-id="@x.C_Id" class="btn btn-sm btn-outline-primary">Edit</a>
 <form asp-action="Delete" asp-route-id="@x.C_Id" method="post" class="d-inline" onsubmit="return confirm('Delete category?')"><button class="btn btn-sm btn-outline-danger">Delete</button></form>
 </td></tr>}
