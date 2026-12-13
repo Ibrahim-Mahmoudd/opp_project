@@ -23,6 +23,7 @@ builder.Services.AddScoped<IStockTransferService, StockTransferService>();
 builder.Services.AddScoped<ISalesService, SalesService>();
 builder.Services.AddScoped<IPurchaseServices, PurchaseServices>();
 builder.Services.AddScoped<IRoleService, RoleService>();
+builder.Services.AddScoped<IPaymentService, PaymentService>();
 
 var app = builder.Build();
 if (!app.Environment.IsDevelopment())
