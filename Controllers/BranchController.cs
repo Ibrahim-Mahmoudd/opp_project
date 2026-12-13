@@ -1,128 +1,75 @@
 using Microsoft.AspNetCore.Mvc;
-using project.Models;
-using Microsoft.EntityFrameworkCore.SqlServer;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 using project.Data;
+using project.Models;
 using project.Services.Interface;
-using project.Services.Implementation;
-using System;
-using System.Collections.Generic;
+
 namespace project.Controllers;
 
 public class BranchController : Controller
 {
-    private readonly PosDbContext db;
-    private readonly IBranchServices _branchServices ;
-    public BranchController(PosDbContext db)
+    private readonly IBranchServices _branches;
+    private readonly PosDbContext _db;
+
+    public BranchController(IBranchServices branches, PosDbContext db)
     {
-    
-        this.db = db;
+        _branches = branches;
+        _db = db;
     }
 
-    public IActionResult addBranch(Branch b )
-    {
-        if (!ModelState.IsValid)
-        {
-            return BadRequest(ModelState);
-        }
+    public IActionResult Index() => View(_branches.viewAllBranchs());
 
-        try
-        {
-            _branchServices.addBranch(b);
-            return Ok(new { message = "Branch created successfully.", data = b });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { error = ex.Message });
-        }
-        
-        
-    }
-    
-    public IActionResult deleteBranch(int id)
+    public IActionResult Details(int id)
     {
-        _branchServices.deleteBranch(id);
-        return Ok (new { message = "Branch deleted successfully." });
-    }
-    
-
-    public IActionResult updateBranch(int id , Branch b)
-    {
-        if (!ModelState.IsValid)
-        {
-            return BadRequest(ModelState);
-        }
-
-        try
-        {
-            _branchServices.updateBranch(id, b);
-            return Ok(new { message = "Branch updated successfully.", data = b });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { error = ex.Message });
-        }
-    }
-    
-
-    public IActionResult searchBranch(int id)
-    {
-        var b_ =_branchServices.searchBranch(id);
-        return Ok (b_);
+        try { return View(_branches.searchBranch(id)); }
+        catch (Exception ex) { TempData["Error"] = ex.Message; return RedirectToAction(nameof(Index)); }
     }
 
-    public IActionResult viewAllBranchs ()
+    [HttpGet]
+    public IActionResult Create()
     {
-        var branches = _branchServices.viewAllBranchs();
-        return Ok(branches);
-    }
-    public IActionResult AssignManagerToBranch(int branchId, int managerId)
-    {
-        try
-        {
-            var branch = _branchServices.searchBranch(branchId);
-            if (branch == null)
-            {
-                return NotFound(new { message = "Branch not found." });
-            }
-
-            var manager = db.Users.Find(managerId);
-            if (manager == null)
-            {
-                return NotFound(new { message = "Manager not found." });
-            }
-
-            branch.Manager_Id = managerId;
-            db.SaveChanges();
-
-            return Ok(new { message = "Manager assigned to branch successfully.", data = branch });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { error = ex.Message });
-        }
-    }
-    public IActionResult GetBranchManager(int branchId)
-    {
-        try
-        {
-            var branch = _branchServices.searchBranch(branchId);
-            if (branch == null)
-            {
-                return NotFound(new { message = "Branch not found." });
-            }
-
-            var manager = db.Users.Find(branch.Manager_Id);
-            if (manager == null)
-            {
-                return NotFound(new { message = "Manager not found for this branch." });
-            }
-
-            return Ok(manager);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { error = ex.Message });
-        }
+        LoadManagers();
+        return View();
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Create(Branch branch)
+    {
+        if (!ModelState.IsValid) { LoadManagers(); return View(branch); }
+        try { _branches.addBranch(branch); TempData["Success"] = "Branch created."; return RedirectToAction(nameof(Index)); }
+        catch (Exception ex) { ModelState.AddModelError("", ex.Message); LoadManagers(); return View(branch); }
+    }
+
+    [HttpGet]
+    public IActionResult Edit(int id)
+    {
+        try { var branch = _branches.searchBranch(id); LoadManagers(); return View(branch); }
+        catch (Exception ex) { TempData["Error"] = ex.Message; return RedirectToAction(nameof(Index)); }
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Edit(int id, Branch branch)
+    {
+        if (id != branch.B_Id) return BadRequest();
+        if (!ModelState.IsValid) { LoadManagers(); return View(branch); }
+        try { _branches.updateBranch(id, branch); TempData["Success"] = "Branch updated."; return RedirectToAction(nameof(Index)); }
+        catch (Exception ex) { ModelState.AddModelError("", ex.Message); LoadManagers(); return View(branch); }
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Delete(int id)
+    {
+        try { _branches.deleteBranch(id); TempData["Success"] = "Branch deleted."; }
+        catch (Exception ex) { TempData["Error"] = ex.Message; }
+        return RedirectToAction(nameof(Index));
+    }
+
+    private void LoadManagers()
+        => ViewBag.Managers = new SelectList(_db.Users.AsNoTracking()
+            .Select(u => new { u.User_Id, Name = u.F_Name + " " + u.L_Name })
+            .ToList(), "User_Id", "Name");
 }
