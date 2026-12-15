@@ -137,8 +137,6 @@ public partial class PosDbContext : DbContext
         {
             entity.HasKey(e => e.Inv_Id);
 
-            entity.ToTable("Inventory");
-
             entity.Property(e => e.Inv_Id).ValueGeneratedNever();
             entity.Property(e => e.Quantity).HasPrecision(18, 3);
 
@@ -220,6 +218,8 @@ public partial class PosDbContext : DbContext
 
             entity.Property(e => e.PD_Id).ValueGeneratedNever();
             entity.Property(e => e.Quantity).HasPrecision(18, 3);
+            entity.ToTable("Purchase_Details", table =>
+                table.HasCheckConstraint("CK_Purchase_Details_Quantity_Positive", "[Quantity] > 0"));
 
             entity.HasOne(d => d.Product_P).WithMany(p => p.Purchase_Details)
                 .HasForeignKey(d => d.Product_P_Id)
@@ -276,6 +276,8 @@ public partial class PosDbContext : DbContext
 
             entity.Property(e => e.SD_Id).ValueGeneratedNever();
             entity.Property(e => e.Quantity).HasPrecision(18, 3);
+            entity.ToTable("Sale_Details", table =>
+                table.HasCheckConstraint("CK_Sale_Details_Quantity_Positive", "[Quantity] > 0"));
 
             entity.HasOne(d => d.P_IdNavigation).WithMany(p => p.Sale_Details)
                 .HasForeignKey(d => d.P_Id)
@@ -332,6 +334,8 @@ public partial class PosDbContext : DbContext
 
             entity.Property(e => e.TD_Id).ValueGeneratedNever();
             entity.Property(e => e.Quantity).HasPrecision(18, 3);
+            entity.ToTable("Trans_Detail", table =>
+                table.HasCheckConstraint("CK_Trans_Detail_Quantity_Positive", "[Quantity] > 0"));
 
             entity.HasOne(d => d.P_IdNavigation).WithMany(p => p.Trans_Details)
                 .HasForeignKey(d => d.P_Id)
