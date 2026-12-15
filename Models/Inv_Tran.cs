@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace project.Models;
@@ -10,9 +11,11 @@ public partial class Inv_Tran
 
     public string Trans_Type { get; set; } = null!;
 
-    public string Quantity { get; set; } = null!;
+    [Range(typeof(decimal), "0.001", "999999999999999.999")]
+    public decimal Quantity { get; set; }
 
-    public string Current_Balance { get; set; } = null!;
+    [Range(typeof(decimal), "0", "999999999999999.999")]
+    public decimal Current_Balance { get; set; }
 
     public int Reference_Id { get; set; }
 
