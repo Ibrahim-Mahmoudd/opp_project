@@ -111,12 +111,8 @@ public partial class PosDbContext : DbContext
             entity.Property(e => e.Created_At)
                 .HasMaxLength(50)
                 .IsUnicode(false);
-            entity.Property(e => e.Current_Balance)
-                .HasMaxLength(50)
-                .IsUnicode(false);
-            entity.Property(e => e.Quantity)
-                .HasMaxLength(50)
-                .IsUnicode(false);
+            entity.Property(e => e.Current_Balance).HasPrecision(18, 3);
+            entity.Property(e => e.Quantity).HasPrecision(18, 3);
             entity.Property(e => e.Trans_Type)
                 .HasMaxLength(50)
                 .IsUnicode(false);
@@ -144,9 +140,12 @@ public partial class PosDbContext : DbContext
             entity.ToTable("Inventory");
 
             entity.Property(e => e.Inv_Id).ValueGeneratedNever();
-            entity.Property(e => e.Quantity)
-                .HasMaxLength(50)
-                .IsUnicode(false);
+            entity.Property(e => e.Quantity).HasPrecision(18, 3);
+
+            entity.HasIndex(e => new { e.B_Id, e.P_Id }).IsUnique();
+
+            entity.ToTable("Inventory", table =>
+                table.HasCheckConstraint("CK_Inventory_Quantity_NonNegative", "[Quantity] >= 0"));
 
             entity.HasOne(d => d.B_IdNavigation).WithMany(p => p.Inventories)
                 .HasForeignKey(d => d.B_Id)
@@ -220,9 +219,7 @@ public partial class PosDbContext : DbContext
             entity.HasKey(e => e.PD_Id);
 
             entity.Property(e => e.PD_Id).ValueGeneratedNever();
-            entity.Property(e => e.Quantity)
-                .HasMaxLength(50)
-                .IsUnicode(false);
+            entity.Property(e => e.Quantity).HasPrecision(18, 3);
 
             entity.HasOne(d => d.Product_P).WithMany(p => p.Purchase_Details)
                 .HasForeignKey(d => d.Product_P_Id)
@@ -278,9 +275,7 @@ public partial class PosDbContext : DbContext
             entity.HasKey(e => e.SD_Id);
 
             entity.Property(e => e.SD_Id).ValueGeneratedNever();
-            entity.Property(e => e.Quantity)
-                .HasMaxLength(50)
-                .IsUnicode(false);
+            entity.Property(e => e.Quantity).HasPrecision(18, 3);
 
             entity.HasOne(d => d.P_IdNavigation).WithMany(p => p.Sale_Details)
                 .HasForeignKey(d => d.P_Id)
@@ -336,9 +331,7 @@ public partial class PosDbContext : DbContext
             entity.ToTable("Trans_Detail");
 
             entity.Property(e => e.TD_Id).ValueGeneratedNever();
-            entity.Property(e => e.Quantity)
-                .HasMaxLength(50)
-                .IsUnicode(false);
+            entity.Property(e => e.Quantity).HasPrecision(18, 3);
 
             entity.HasOne(d => d.P_IdNavigation).WithMany(p => p.Trans_Details)
                 .HasForeignKey(d => d.P_Id)
