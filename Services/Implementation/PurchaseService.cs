@@ -31,7 +31,7 @@ public class PurchaseServices : IPurchaseServices
 
     public void AddPurchaseItem(Purchase_Detail detail)
     {
-        if (!int.TryParse(detail.Quantity, out var quantity) || quantity <= 0)
+        if (detail.Quantity <= 0m)
         {
             throw new ArgumentException("Quantity must be a positive whole number.");
         }
@@ -55,16 +55,16 @@ public class PurchaseServices : IPurchaseServices
 
         if (existingDetail != null)
         {
-            existingDetail.Quantity = (int.Parse(existingDetail.Quantity) + quantity).ToString();
+            existingDetail.Quantity += detail.Quantity;
             existingDetail.Cost_Price = detail.Cost_Price;
             existingDetail.Discount = detail.Discount;
             existingDetail.Tax_Amount = detail.Tax_Amount;
-            existingDetail.Line_Total = (int.Parse(existingDetail.Quantity) * existingDetail.Cost_Price) - existingDetail.Discount + existingDetail.Tax_Amount;
+            existingDetail.Line_Total = checked((int)Math.Round((existingDetail.Quantity * existingDetail.Cost_Price) - existingDetail.Discount + existingDetail.Tax_Amount, MidpointRounding.AwayFromZero));
         }
         else
         {
             detail.Purchase_P_Id = purchase.P_Id;
-            detail.Line_Total = (quantity * detail.Cost_Price) - detail.Discount + detail.Tax_Amount;
+            detail.Line_Total = checked((int)Math.Round((detail.Quantity * detail.Cost_Price) - detail.Discount + detail.Tax_Amount, MidpointRounding.AwayFromZero));
             db.Purchase_Details.Add(detail);
         }
 
@@ -145,20 +145,21 @@ public class PurchaseServices : IPurchaseServices
         foreach (var item in items)
         {
             var inventory = db.Inventories
-                .FirstOrDefault(i => i.P_Id == item.Product_P_Id);
+                .FirstOrDefault(i => i.P_Id == item.Product_P_Id && i.B_Id == purchase.B_Id);
 
             if (inventory == null)
             {
                 inventory = new Inventory
                 {
                     P_Id = item.Product_P_Id,
-                    
-                    Quantity = "0"
+                    B_Id = purchase.B_Id ?? throw new InvalidOperationException("Purchase must belong to a branch."),
+                    Last_Update = int.Parse(DateTime.Today.ToString("yyyyMMdd")),
+                    Quantity = 0m
                 };
                 db.Inventories.Add(inventory);
             }
 
-            inventory.Quantity = (int.Parse(inventory.Quantity) + int.Parse(item.Quantity)).ToString();
+            inventory.Quantity += item.Quantity;
 
             var product = db.Products.Find(item.Product_P_Id);
             if (product != null)
@@ -177,7 +178,7 @@ public class PurchaseServices : IPurchaseServices
             });
         }
 
-        purchase.Total_Amount = items.Sum(d => int.Parse(d.Quantity) * d.Cost_Price);
+        purchase.Total_Amount = checked((int)Math.Round(items.Sum(d => d.Quantity * d.Cost_Price), MidpointRounding.AwayFromZero));
         purchase.Status = "Completed";
         db.SaveChanges();
     }
@@ -204,14 +205,14 @@ public class PurchaseServices : IPurchaseServices
             foreach (var item in items)
             {
                 var inventory = db.Inventories
-                    .FirstOrDefault(i => i.P_Id == item.Product_P_Id );
+                    .FirstOrDefault(i => i.P_Id == item.Product_P_Id && i.B_Id == purchase.B_Id);
 
-                if (inventory == null || int.Parse(inventory.Quantity) < int.Parse(item.Quantity))
+                if (inventory == null || inventory.Quantity < item.Quantity)
                 {
                     throw new Exception("Insufficient inventory quantity to cancel completed purchase.");
                 }
 
-                inventory.Quantity = (int.Parse(inventory.Quantity) - int.Parse(item.Quantity)).ToString();
+                inventory.Quantity -= item.Quantity;
 
                 db.Inv_Trans.Add(new Inv_Tran
                 {
