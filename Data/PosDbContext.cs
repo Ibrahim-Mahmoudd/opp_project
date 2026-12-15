@@ -113,6 +113,11 @@ public partial class PosDbContext : DbContext
                 .IsUnicode(false);
             entity.Property(e => e.Current_Balance).HasPrecision(18, 3);
             entity.Property(e => e.Quantity).HasPrecision(18, 3);
+            entity.ToTable("Inv_Trans", table =>
+            {
+                table.HasCheckConstraint("CK_Inv_Trans_Quantity_Positive", "[Quantity] > 0");
+                table.HasCheckConstraint("CK_Inv_Trans_Current_Balance_NonNegative", "[Current_Balance] >= 0");
+            });
             entity.Property(e => e.Trans_Type)
                 .HasMaxLength(50)
                 .IsUnicode(false);
@@ -329,8 +334,6 @@ public partial class PosDbContext : DbContext
         modelBuilder.Entity<Trans_Detail>(entity =>
         {
             entity.HasKey(e => e.TD_Id);
-
-            entity.ToTable("Trans_Detail");
 
             entity.Property(e => e.TD_Id).ValueGeneratedNever();
             entity.Property(e => e.Quantity).HasPrecision(18, 3);
