@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace project.Models;
 
@@ -7,7 +8,8 @@ public partial class Purchase_Detail
 {
     public int PD_Id { get; set; }
 
-    public string Quantity { get; set; } = null!;
+    [Range(typeof(decimal), "0.001", "999999999999999.999")]
+    public decimal Quantity { get; set; }
 
     public int Cost_Price { get; set; }
 
