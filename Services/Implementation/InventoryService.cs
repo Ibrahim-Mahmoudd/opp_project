@@ -44,7 +44,7 @@ public class InventoryService : IInventoryService
     public List<Inventory> GetLowStockProducts()
     {
         var lowStockProducts = db.Inventories
-            .Where(i => int.Parse(i.Quantity) < 10)
+            .Where(i => i.Quantity < 10m)
             .Include(i => i.P_IdNavigation)
             .Include(i => i.B_IdNavigation)
             .ToList();
