@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace project.Models;
 
@@ -23,9 +24,12 @@ public partial class Inv_Tran
 
     public int User_Id { get; set; }
 
+    [ValidateNever]
     public virtual Branch B_IdNavigation { get; set; } = null!;
 
+    [ValidateNever]
     public virtual Product P_IdNavigation { get; set; } = null!;
 
+    [ValidateNever]
     public virtual User User { get; set; } = null!;
 }

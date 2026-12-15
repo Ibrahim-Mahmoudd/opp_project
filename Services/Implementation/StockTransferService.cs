@@ -1,6 +1,6 @@
 using project.Models;
 using project.Services.Interface;
-using Microsoft.EntityFrameworkCore.SqlServer;
+using Microsoft.EntityFrameworkCore;
 using project.Data;
 using System;
 
@@ -24,28 +24,42 @@ public class StockTransferService : IStockTransferService
 
     public List<Stock_Tran> GetAllStockTransfers()
     {
-        var transfers = _dbContext.Stock_Trans.ToList();
-        return transfers;
+        return _dbContext.Stock_Trans
+            .Include(transfer => transfer.From_B)
+                .ThenInclude(purchase => purchase.S_IdNavigation)
+            .Include(transfer => transfer.To_B)
+            .ToList();
     }
 
     public Stock_Tran GetStockTransferById(int transferId)
     {
-        var transfer = _dbContext.Stock_Trans.Find(transferId);
-        return transfer;
+        return _dbContext.Stock_Trans
+            .Include(transfer => transfer.From_B)
+                .ThenInclude(purchase => purchase.S_IdNavigation)
+            .Include(transfer => transfer.To_B)
+            .FirstOrDefault(transfer => transfer.Trans_Id == transferId);
     }
 
     
 
     public List<Stock_Tran> GetStockTransfersBySourceBranchId(int sourceBranchId)
     {
-        var transfers = _dbContext.Stock_Trans.Where(t => t.From_B_Id == sourceBranchId).ToList();
-        return transfers;
+        return _dbContext.Stock_Trans
+            .Where(transfer => transfer.From_B_Id == sourceBranchId)
+            .Include(transfer => transfer.From_B)
+                .ThenInclude(purchase => purchase.S_IdNavigation)
+            .Include(transfer => transfer.To_B)
+            .ToList();
     }
 
     public List<Stock_Tran> GetStockTransfersByDestinationBranchId(int destinationBranchId)
     {
-        var transfers = _dbContext.Stock_Trans.Where(t => t.To_B_Id == destinationBranchId).ToList();
-        return transfers;
+        return _dbContext.Stock_Trans
+            .Where(transfer => transfer.To_B_Id == destinationBranchId)
+            .Include(transfer => transfer.From_B)
+                .ThenInclude(purchase => purchase.S_IdNavigation)
+            .Include(transfer => transfer.To_B)
+            .ToList();
     }
 
     public void CancelStockTransfer(int transferId)

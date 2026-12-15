@@ -1,0 +1,5 @@
+@model project.Models.Product
+@{ ViewData["Title"] = "Product Details"; }
+<h1>Product Details</h1>
+<dl class="row"><dt class="col-sm-3">ID</dt><dd class="col-sm-9">@Model.P_Id</dd><dt class="col-sm-3">Name</dt><dd class="col-sm-9">@Model.P_Name</dd><dt class="col-sm-3">Cost</dt><dd class="col-sm-9">@Model.Cost_Price</dd><dt class="col-sm-3">Price</dt><dd class="col-sm-9">@Model.Selling_Price</dd><dt class="col-sm-3">Tax</dt><dd class="col-sm-9">@Model.Tax_Rate</dd><dt class="col-sm-3">Category</dt><dd class="col-sm-9">@(Model.C_IdNavigation?.C_Name ?? "Uncategorized")</dd></dl>
+<a asp-action="Edit" asp-route-id="@Model.P_Id" class="btn btn-primary">Edit</a> <a asp-action="Index" class="btn btn-secondary">Back</a>

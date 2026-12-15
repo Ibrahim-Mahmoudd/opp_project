@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using project.Models;
 using project.Services.Interface;
 using project.Data;
+using Microsoft.EntityFrameworkCore;
 namespace project.Controllers;
 
 public class InventoryServiceController  :Controller
@@ -20,16 +21,16 @@ public class InventoryServiceController  :Controller
     {
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
         }
         try
         {
             var inventoryItems = _inventoryService.GetAllInventoryItems();
-            return Ok(inventoryItems);
+            return View(inventoryItems);
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
         }
         
     }
@@ -40,16 +41,16 @@ public class InventoryServiceController  :Controller
     {
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
         }
         try
         {
             var inventoryItems = _inventoryService.GetInventoryByBranch(branchId);
-            return Ok(inventoryItems);
+            return View("GetInventoryByBranch", inventoryItems);
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
         }
     }
 
@@ -59,16 +60,16 @@ public class InventoryServiceController  :Controller
     {
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
         }
         try
         {
             var productStack = _inventoryService.GetProductStock(productId);
-            return Ok(productStack);
+            return View("GetProductStock", productStack);
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
         }
     }
 
@@ -78,16 +79,16 @@ public class InventoryServiceController  :Controller
     {
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
         }
         try
         {
             var lowStockProducts = _inventoryService.GetLowStockProducts();
-            return Ok(lowStockProducts);
+            return View("GetLowStockProducts", lowStockProducts);
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
         }
     }
     
@@ -96,7 +97,7 @@ public class InventoryServiceController  :Controller
     public IActionResult CheckAvailability(int productId, int branchId)
     {   
         var availability = _inventoryService.CheckAvailability(productId, branchId);
-        return Ok(availability);
+        return View("CheckAvailability", availability);
     }
 
     //GET: /InventoryService/GetInventoryByProduct/{productId}
@@ -104,6 +105,6 @@ public class InventoryServiceController  :Controller
     public IActionResult GetInventoryByProduct(int productId)
     {
         var inventoryItems = _inventoryService.GetInventoryByProduct(productId);
-        return Ok(inventoryItems);
+        return View("GetInventoryByProduct", inventoryItems);
     }
 }

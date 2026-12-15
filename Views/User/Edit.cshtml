@@ -1,0 +1,13 @@
+@model project.Models.User
+@{ ViewData["Title"] = "Edit User"; }
+<h1>Edit User</h1>
+<form asp-action="Edit" asp-route-id="@Model.User_Id" method="post">
+<input asp-for="User_Id" type="hidden" />
+<div class="mb-3"><label asp-for="F_Name" class="form-label"></label><input asp-for="F_Name" class="form-control" /></div>
+<div class="mb-3"><label asp-for="L_Name" class="form-label"></label><input asp-for="L_Name" class="form-control" /></div>
+<div class="mb-3"><label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control" /></div>
+<div class="mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" /></div>
+<div class="mb-3"><label asp-for="R_Id" class="form-label">Role</label><select asp-for="R_Id" asp-items="ViewBag.Roles" class="form-select"><option value="">Select a role</option></select></div>
+<div class="mb-3"><label asp-for="B_Id" class="form-label">Branch</label><select asp-for="B_Id" asp-items="ViewBag.Branches" class="form-select"><option value="">Select a branch</option></select></div>
+<button type="submit" class="btn btn-primary">Save</button> <a asp-action="Index" class="btn btn-secondary">Cancel</a></form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,15 @@
+@model project.Models.Stock_Tran
+@{ ViewData["Title"] = "Create stock transfer"; }
+<div class="page-header"><div><span class="eyebrow">Inventory</span><h1>New stock transfer</h1><p>Choose the source purchase and destination branch.</p></div></div>
+<div class="form-layout"><div class="panel form-panel"><form asp-action="CreateStockTransfer" method="post">
+	<div asp-validation-summary="All" class="alert alert-danger"></div>
+	<div class="form-grid">
+		<div class="field"><label asp-for="Trans_Id" class="form-label">Transfer ID</label><input asp-for="Trans_Id" class="form-control" type="number" min="1" /><span asp-validation-for="Trans_Id" class="text-danger"></span></div>
+		<div class="field"><label asp-for="Trans_Date" class="form-label">Date</label><input asp-for="Trans_Date" class="form-control" type="date" /><span asp-validation-for="Trans_Date" class="text-danger"></span></div>
+		<div class="field"><label asp-for="Status" class="form-label">Status</label><input asp-for="Status" class="form-control" maxlength="50" value="Pending" /><span asp-validation-for="Status" class="text-danger"></span></div>
+		<div class="field"><label asp-for="From_B_Id" class="form-label">Source purchase</label><select asp-for="From_B_Id" asp-items="ViewBag.SourcePurchases" class="form-select" required><option value="">Select a purchase</option></select><span asp-validation-for="From_B_Id" class="text-danger"></span></div>
+		<div class="field"><label asp-for="To_B_Id" class="form-label">Destination branch</label><select asp-for="To_B_Id" asp-items="ViewBag.Branches" class="form-select" required><option value="">Select a branch</option></select><span asp-validation-for="To_B_Id" class="text-danger"></span></div>
+	</div>
+	<div class="form-actions"><a asp-action="GetAllStockTransfers" class="btn btn-outline">Cancel</a><button type="submit" class="btn btn-primary">Create transfer</button></div>
+</form></div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

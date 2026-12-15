@@ -1,0 +1,6 @@
+@model IEnumerable<project.Models.Purchase>
+@{ ViewData["Title"] = "Supplier purchases"; }
+<div class="page-header"><div><span class="eyebrow">Partners</span><h1>Supplier purchases</h1><p>Purchases linked to the selected supplier.</p></div><a asp-action="GetAllSuppliers" class="btn btn-outline">Back to suppliers</a></div>
+<div class="panel table-panel"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Purchase ID</th><th>Date</th><th>Status</th><th>Total</th><th>Paid</th><th>Supplier</th></tr></thead><tbody>
+@if (Model != null && Model.Any()) { foreach (var purchase in Model) { <tr><td>@purchase.P_Id</td><td>@purchase.P_Date</td><td>@purchase.Status</td><td>@purchase.Total_Amount</td><td>@purchase.Paid_Amount</td><td>@purchase.S_Id</td></tr> } } else { <tr><td colspan="6" class="text-center text-muted">No purchases found for this supplier.</td></tr> }
+</tbody></table></div></div>

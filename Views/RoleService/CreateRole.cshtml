@@ -1,0 +1,13 @@
+@model project.Models.Role
+@{ ViewData["Title"] = "Add role"; }
+<div class="page-header"><div><span class="eyebrow">Administration</span><h1>Add role</h1><p>Create a role for assigning to users.</p></div></div>
+<div class="form-layout"><div class="panel form-panel"><form asp-action="addRole" method="post">
+	<div asp-validation-summary="All" class="alert alert-danger"></div>
+	<div class="form-grid">
+		<div class="field"><label asp-for="R_Id" class="form-label">Role ID</label><input asp-for="R_Id" class="form-control" type="number" min="1" /><span asp-validation-for="R_Id" class="text-danger"></span></div>
+		<div class="field"><label asp-for="R_Name" class="form-label">Role name</label><input asp-for="R_Name" class="form-control" maxlength="50" /><span asp-validation-for="R_Name" class="text-danger"></span></div>
+		<div class="field"><label asp-for="Description" class="form-label">Description</label><input asp-for="Description" class="form-control" maxlength="50" /><span asp-validation-for="Description" class="text-danger"></span></div>
+	</div>
+	<div class="form-actions"><a asp-action="GetAllRoles" class="btn btn-outline">Cancel</a><button type="submit" class="btn btn-primary">Create role</button></div>
+</form></div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

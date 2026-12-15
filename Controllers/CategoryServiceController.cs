@@ -2,6 +2,7 @@ using project.Models;
 using project.Services.Interface;
 using project.Services.Implementation;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using project.Data;
 namespace project.Controllers;
 
@@ -16,80 +17,97 @@ public class CategoryServiceController : Controller
         db = context;
     }
 
+    [HttpGet]
+    public IActionResult CreateCategory()
+    {
+        return View(new Category());
+    }
+
     // Post: /CategoryService/addCategory
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public IActionResult addCategory(Category c)
     {
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            return View("CreateCategory", c);
         }
         try
         {
             _categoryService.addCategory(c);
-            return Ok(new { message = "Category created successfully.", data = c });
+            TempData["SuccessMessage"] = "Category created successfully.";
+            return RedirectToAction(nameof(viewAllCategories));
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            ModelState.AddModelError(string.Empty, ex.Message);
+            return View("CreateCategory", c);
         }
     }
     
-    // GET: /CategoryService/deleteCategory/{id}
-    [HttpGet]
+    // POST: /CategoryService/deleteCategory/{id}
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     public IActionResult deleteCategory(int id)
     {
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
 
         }
         try
         {
             _categoryService.deleteCategory(id);
-            return Ok(new { message = "Category deleted successfully." });
+            TempData["SuccessMessage"] = "Category deleted successfully.";
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            TempData["ErrorMessage"] = ex.Message;
         }
-
+        return RedirectToAction(nameof(viewAllCategories));
     }
     
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public IActionResult updateCategory(int id, Category c)
     {
+        if (id != c.C_Id)
+        {
+            ModelState.AddModelError(string.Empty, "The category ID does not match the submitted category.");
+        }
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            return View("~/Views/CategoryService/SearchCategory.cshtml", c);
         }
         try
         {
             _categoryService.updateCategory(id, c);
-            return Ok(new { message = "Category updated successfully.", data = c });
+            TempData["SuccessMessage"] = "Category updated successfully.";
+            return RedirectToAction(nameof(viewAllCategories));
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            ModelState.AddModelError(string.Empty, ex.Message);
+            return View("~/Views/CategoryService/SearchCategory.cshtml", c);
         }
     }
-    
+
     // GET: /CategoryService/searchCategory/{id}
     [HttpGet]
     public IActionResult searchCategory(int id)
     {
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
         }
         try
         {
             var category = _categoryService.searchCategory(id);
-            return Ok(new { message = "Category found.", data = category });
+            return View("SearchCategory", category);
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
         }
     }
 
@@ -99,16 +117,16 @@ public class CategoryServiceController : Controller
     {
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
         }
         try
         {
             var categories = _categoryService.GetAllCategories();
-            return Ok(new { message = "Categories retrieved successfully.", data = categories });
+            return View(categories);
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
         }
     }
 
@@ -118,16 +136,25 @@ public class CategoryServiceController : Controller
     {
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
         }
         try
         {
-            var products = _categoryService.GetProductsByCategory(categoryId);
-            return Ok(new { message = "Products retrieved successfully.", data = products });
+            var category = db.Categories.FirstOrDefault(item => item.C_Id == categoryId);
+            if (category == null)
+            {
+                throw new InvalidOperationException("Category not found.");
+            }
+            var products = db.Products
+                .Include(product => product.C_IdNavigation)
+                .Where(product => product.C_Id == categoryId)
+                .ToList();
+            ViewBag.CategoryName = category.C_Name;
+            return View("GetProductsByCategory", products);
         }
         catch (Exception ex)
         {   
-            return BadRequest(new { error = ex.Message });
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
         }
     }
 }

@@ -1,0 +1,159 @@
+@model project.Models.Sale
+@{
+    ViewData["Title"] = "Sale details";
+}
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Sales</span>
+        <h1>Sale #@Model.S_Id</h1>
+        <p>@Model.Sale_Date · @Model.Status</p>
+    </div>
+    <div class="header-actions">
+        <a asp-action="GetAllSales" class="btn btn-outline">Back to sales</a>
+        <form asp-action="CalculateTotal" asp-route-saleId="@Model.S_Id" method="post">
+            <button type="submit" class="btn btn-outline">Recalculate total</button>
+        </form>
+        @if (!string.Equals(Model.Status, "Completed", StringComparison.OrdinalIgnoreCase) && !string.Equals(Model.Status, "Cancelled", StringComparison.OrdinalIgnoreCase))
+        {
+            <form asp-action="CompleteSale" asp-route-saleId="@Model.S_Id" method="post">
+                <button type="submit" class="btn btn-primary">Complete sale</button>
+            </form>
+            <form asp-action="CancelSale" asp-route-saleId="@Model.S_Id" method="post" onsubmit="return confirm('Cancel this sale?');">
+                <button type="submit" class="btn btn-outline-danger">Cancel sale</button>
+            </form>
+        }
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+@if (TempData["ErrorMessage"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<section class="panel detail-panel mb-4">
+    <div class="panel-header"><h2>Sale information</h2></div>
+    <dl class="detail-list">
+        <div><dt>Sale ID</dt><dd>@Model.S_Id</dd></div>
+        <div><dt>Date</dt><dd>@Model.Sale_Date</dd></div>
+        <div><dt>Status</dt><dd>@Model.Status</dd></div>
+        <div><dt>Subtotal</dt><dd>@Model.Sub_Total</dd></div>
+        <div><dt>Discount</dt><dd>@Model.Discount</dd></div>
+        <div><dt>Tax</dt><dd>@Model.Tax_Amount</dd></div>
+        <div><dt>Grand total</dt><dd>@Model.Grand_Total</dd></div>
+        <div><dt>Customer</dt><dd>@Model.C_Id</dd></div>
+        <div><dt>Branch</dt><dd>@Model.B_Id</dd></div>
+    </dl>
+</section>
+
+<div class="panel table-panel mb-4">
+    <div class="table-toolbar">
+        <div><strong>Sale items</strong> <span>@Model.Sale_Details.Count items</span></div>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Item ID</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Discount</th>
+                    <th>Tax</th>
+                    <th>Line total</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Sale_Details.Any())
+                {
+                    foreach (var line in Model.Sale_Details)
+                    {
+                        <tr>
+                            <td>@line.SD_Id</td>
+                            <td>@line.P_IdNavigation?.P_Name (#@line.P_Id)</td>
+                            <td>@line.Quantity</td>
+                            <td>@line.Unit_Price</td>
+                            <td>@line.Discount</td>
+                            <td>@line.Tax_Amount</td>
+                            <td>@line.Line_Total</td>
+                            <td>
+                                <form asp-action="RemoveSaleItem" asp-route-id="@line.SD_Id" asp-route-saleId="@Model.S_Id" method="post" onsubmit="return confirm('Remove this item?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="8">No items added to this sale yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (!string.Equals(Model.Status, "Completed", StringComparison.OrdinalIgnoreCase) && !string.Equals(Model.Status, "Cancelled", StringComparison.OrdinalIgnoreCase))
+{
+    <div class="panel form-panel">
+        <div class="panel-header"><h2>Add product</h2></div>
+        <form asp-action="AddSaleItem" method="post">
+            <input type="hidden" name="S_Id" value="@Model.S_Id" />
+            <div class="form-grid">
+                <div class="field">
+                    <label class="form-label" for="SD_Id">Item ID</label>
+                    <input id="SD_Id" name="SD_Id" class="form-control" type="number" min="1" required />
+                </div>
+
+                <div class="field">
+                    <label class="form-label" for="P_Id">Product</label>
+                    <select id="P_Id" name="P_Id" class="form-select" required>
+                        <option value="" data-price="">Select a product</option>
+                        @if (ViewBag.Products != null)
+                        {
+                            foreach (var product in (IEnumerable<project.Models.Product>)ViewBag.Products)
+                            {
+                                <!-- تأكد إن اسم خاصية السعر في موديل Product هو Price -->
+                                <option value="@product.P_Id" data-price="@product.Cost_Price">@product.P_Name (#@product.P_Id)</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label class="form-label" for="Quantity">Quantity</label>
+                    <input id="Quantity" name="Quantity" class="form-control" type="number" min="1" value="1" required />
+                </div>
+
+                <div class="field">
+                    <label class="form-label" for="Unit_Price">Unit price</label>
+                    <input id="Unit_Price" name="Unit_Price" class="form-control" type="number" step="0.01" min="0" value="0"required/>
+                    <!-- readonly عشان يتعبّى تلقائياً وما يتعدلش يدوياً -->
+                    
+                </div>
+
+                <div class="field">
+                    <label class="form-label" for="Discount">Discount</label>
+                    <input id="Discount" name="Discount" class="form-control" type="number" step="0.01" min="0" value="0" />
+                </div>
+
+                <div class="field">
+                    <label class="form-label" for="Tax_Amount">Tax amount</label>
+                    <input id="Tax_Amount" name="Tax_Amount" class="form-control" type="number" step="0.01" min="0" value="0" />
+                </div>
+
+                <input type="hidden" name="Line_Total" value="0" />
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Add item</button>
+            </div>
+        </form>
+    </div>
+}
+

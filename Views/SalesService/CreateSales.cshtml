@@ -1,0 +1,17 @@
+@model project.Models.Sale
+@{ ViewData["Title"] = "Create sale"; }
+<div class="page-header"><div><span class="eyebrow">Sales</span><h1>Start a sale</h1><p>Enter the transaction and customer details, then add products from the sale page.</p></div></div>
+<div class="form-layout"><div class="panel form-panel"><form asp-action="CreateSales" method="post">
+	<div asp-validation-summary="All" class="alert alert-danger"></div>
+	<div class="form-grid">
+		<div class="field"><label asp-for="S_Id" class="form-label">Sale ID</label><input asp-for="S_Id" class="form-control" type="number" min="1" /><span asp-validation-for="S_Id" class="text-danger"></span></div>
+		<div class="field"><label asp-for="Sale_Date" class="form-label">Date</label><input asp-for="Sale_Date" class="form-control" type="date" /><span asp-validation-for="Sale_Date" class="text-danger"></span></div>
+		<div class="field"><label asp-for="Status" class="form-label">Status</label><input asp-for="Status" class="form-control" maxlength="50" /><span asp-validation-for="Status" class="text-danger"></span></div>
+		<div class="field"><label asp-for="C_Id" class="form-label">Customer</label><select asp-for="C_Id" asp-items="ViewBag.Customers" class="form-select"><option value="">Select a customer</option></select><span asp-validation-for="C_Id" class="text-danger"></span></div>
+		<div class="field"><label asp-for="User_Id" class="form-label">Sales user</label><select asp-for="User_Id" asp-items="ViewBag.Users" class="form-select"><option value="">Select a user</option></select><span asp-validation-for="User_Id" class="text-danger"></span></div>
+		<div class="field"><label asp-for="B_Id" class="form-label">Branch</label><select asp-for="B_Id" asp-items="ViewBag.Branches" class="form-select"><option value="">Select a branch</option></select><span asp-validation-for="B_Id" class="text-danger"></span></div>
+	</div>
+	<input asp-for="Sub_Total" type="hidden" /><input asp-for="Discount" type="hidden" /><input asp-for="Tax_Amount" type="hidden" /><input asp-for="Grand_Total" type="hidden" />
+	<div class="form-actions"><a asp-action="GetAllSales" class="btn btn-outline">Cancel</a><button type="submit" class="btn btn-primary">Create sale</button></div>
+</form></div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

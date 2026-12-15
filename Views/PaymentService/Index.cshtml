@@ -1,0 +1,8 @@
+@model IEnumerable<project.Models.Payment>
+@{ ViewData["Title"] = "Payments"; var methodNames = (IReadOnlyDictionary<int, string>)ViewBag.PaymentMethodNames; }
+<div class="page-header"><div><span class="eyebrow">Finance</span><h1>Payments</h1><p>Payment history across sales.</p></div><a asp-action="Create" class="btn btn-primary">Record payment</a></div>
+@if (TempData["SuccessMessage"] is string successMessage) { <div class="alert alert-success">@successMessage</div> }
+@if (TempData["ErrorMessage"] is string errorMessage) { <div class="alert alert-danger">@errorMessage</div> }
+<div class="panel table-panel"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>ID</th><th>Date</th><th>Amount</th><th>Method</th><th>Reference</th><th>Sale</th><th>Notes</th><th></th></tr></thead><tbody>
+@if (Model != null && Model.Any()) { foreach (var item in Model) { <tr><td>@item.Pay_Id</td><td>@item.Pay_Date.ToString("dd MMM yyyy")</td><td>@item.Amount</td><td>@(methodNames.TryGetValue(item.Payment_Method, out var methodName) ? methodName : "Other payment method")</td><td>@item.Reference_No</td><td>Sale #@item.S_Id</td><td>@item.Notes</td><td><div class="action-buttons"><a asp-action="Details" asp-route-id="@item.Pay_Id">Details</a><form asp-action="Delete" asp-route-id="@item.Pay_Id" method="post" class="d-inline" onsubmit="return confirm('Delete this payment?');"><button type="submit" class="btn btn-sm btn-outline-danger">Delete</button></form></div></td></tr> } } else { <tr><td colspan="8" class="text-center text-muted">No payments found. <a asp-action="Create">Record a payment</a>.</td></tr> }
+</tbody></table></div></div>

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace project.Models;
 
@@ -17,6 +18,7 @@ public partial class Product
 
     public int C_Id { get; set; }
 
+    [ValidateNever]
     public virtual Category C_IdNavigation { get; set; } = null!;
 
     public virtual ICollection<Inv_Tran> Inv_Trans { get; set; } = new List<Inv_Tran>();

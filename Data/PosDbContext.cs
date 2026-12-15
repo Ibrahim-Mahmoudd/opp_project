@@ -60,6 +60,10 @@ public partial class PosDbContext : DbContext
             entity.Property(e => e.Email)
                 .HasMaxLength(50)
                 .IsUnicode(false);
+            entity.Property(e => e.Phone)
+                .HasColumnType("varchar(20)")
+                .HasMaxLength(20)
+                .IsUnicode(false);
 
             entity.HasOne(d => d.Manager).WithMany(p => p.Branches)
                 .HasForeignKey(d => d.Manager_Id)
@@ -90,6 +94,10 @@ public partial class PosDbContext : DbContext
             entity.Property(e => e.Address)
                 .HasMaxLength(50)
                 .IsUnicode(false);
+            entity.HasOne(d => d.B_IdNavigation).WithMany()
+                .HasForeignKey(d => d.B_Id)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Customer_Branches");
             entity.Property(e => e.Name)
                 .HasMaxLength(50)
                 .IsUnicode(false);
@@ -200,6 +208,11 @@ public partial class PosDbContext : DbContext
                 .HasForeignKey(d => d.S_Id)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Purchase_Suppliers");
+
+            entity.HasOne(d => d.B_IdNavigation).WithMany()
+                .HasForeignKey(d => d.B_Id)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Purchase_Branches");
         });
 
         modelBuilder.Entity<Purchase_Detail>(entity =>
@@ -217,7 +230,7 @@ public partial class PosDbContext : DbContext
                 .HasConstraintName("FK_Purchase_Details_Product");
 
             entity.HasOne(d => d.Product_PNavigation).WithMany(p => p.Purchase_Details)
-                .HasForeignKey(d => d.Product_P_Id)
+                .HasForeignKey(d => d.Purchase_P_Id)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Purchase_Details_Purchase");
         });

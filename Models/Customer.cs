@@ -13,5 +13,10 @@ public partial class Customer
 
     public int Phone { get; set; }
 
+    public int? B_Id { get; set; }
+
+    [Microsoft.AspNetCore.Mvc.ModelBinding.Validation.ValidateNever]
+    public virtual Branch? B_IdNavigation { get; set; }
+
     public virtual ICollection<Sale> Sales { get; set; } = new List<Sale>();
 }

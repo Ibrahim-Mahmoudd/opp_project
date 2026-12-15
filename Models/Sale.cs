@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace project.Models;
 
@@ -25,13 +26,16 @@ public partial class Sale
 
     public int B_Id { get; set; }
 
+    [ValidateNever]
     public virtual Branch B_IdNavigation { get; set; } = null!;
 
+    [ValidateNever]
     public virtual Customer C_IdNavigation { get; set; } = null!;
 
     public virtual ICollection<Payment> Payments { get; set; } = new List<Payment>();
 
     public virtual ICollection<Sale_Detail> Sale_Details { get; set; } = new List<Sale_Detail>();
 
+    [ValidateNever]
     public virtual User User { get; set; } = null!;
 }

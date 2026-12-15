@@ -1,0 +1,116 @@
+@model project.Models.Inv_Tran
+@{
+    ViewData["Title"] = "Record inventory transaction";
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<div class="container py-4">
+    <!-- رأس الصفحة -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center pb-3 mb-4 border-bottom gap-3">
+        <div>
+            <span class="text-uppercase text-primary fw-bold small">
+                <i class="bi bi-plus-circle me-1"></i> Inventory
+            </span>
+            <h1 class="h2 fw-bold text-dark mt-1 mb-0">Record transaction</h1>
+            <p class="text-muted small mb-0 mt-1">Record a stock adjustment or inventory movement.</p>
+        </div>
+        <a asp-action="GetAllInventoryTransactions" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+            <i class="bi bi-arrow-left"></i>
+            <span>Back to list</span>
+        </a>
+    </div>
+
+    <!-- نموذج الإدخال -->
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-white py-3 px-4 border-bottom">
+            <h2 class="h5 fw-semibold mb-0 text-dark">
+                <i class="bi bi-sliders text-primary me-2"></i>Transaction Details
+            </h2>
+        </div>
+
+        <div class="card-body p-4">
+            <form asp-action="CreateInventoryTransaction" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6 col-lg-4">
+                        <label asp-for="T_Id" class="form-label fw-medium">Transaction ID</label>
+                        <input asp-for="T_Id" class="form-control" type="number" min="1" />
+                        <span asp-validation-for="T_Id" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 col-lg-4">
+                        <label asp-for="Trans_Type" class="form-label fw-medium">Type</label>
+                        <select asp-for="Trans_Type" class="form-select">
+                            <option value="">Select type</option>
+                            <option value="In">In (Stock In)</option>
+                            <option value="Out">Out (Stock Out)</option>
+                            <option value="Adjustment">Adjustment</option>
+                        </select>
+                        <span asp-validation-for="Trans_Type" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 col-lg-4">
+                        <label asp-for="Reference_Id" class="form-label fw-medium">Reference ID</label>
+                        <input asp-for="Reference_Id" class="form-control" type="number" min="0" />
+                        <span asp-validation-for="Reference_Id" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Quantity" class="form-label fw-medium">Quantity</label>
+                        <input asp-for="Quantity" class="form-control" type="number" />
+                        <span asp-validation-for="Quantity" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Current_Balance" class="form-label fw-medium">Current balance</label>
+                        <input asp-for="Current_Balance" class="form-control" type="number" />
+                        <span asp-validation-for="Current_Balance" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 col-lg-4">
+                        <label asp-for="B_Id" class="form-label fw-medium">Branch</label>
+                        <select asp-for="B_Id" asp-items="ViewBag.Branches" class="form-select" required>
+                            <option value="">Select a branch</option>
+                        </select>
+                        <span asp-validation-for="B_Id" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 col-lg-4">
+                        <label asp-for="P_Id" class="form-label fw-medium">Product</label>
+                        <select asp-for="P_Id" asp-items="ViewBag.Products" class="form-select" required>
+                            <option value="">Select a product</option>
+                        </select>
+                        <span asp-validation-for="P_Id" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 col-lg-4">
+                        <label asp-for="User_Id" class="form-label fw-medium">User</label>
+                        <select asp-for="User_Id" asp-items="ViewBag.Users" class="form-select" required>
+                            <option value="">Select a User</option>
+                        </select>
+                        <span asp-validation-for="User_Id" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 col-lg-4">
+                        <label asp-for="Created_At" class="form-label fw-medium">Created at</label>
+                        <input asp-for="Created_At" class="form-control" type="datetime-local" />
+                        <span asp-validation-for="Created_At" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                    <a asp-action="GetAllInventoryTransactions" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-check-lg me-1"></i> Save transaction
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

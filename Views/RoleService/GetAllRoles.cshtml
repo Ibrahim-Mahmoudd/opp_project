@@ -1,0 +1,9 @@
+@model IEnumerable<project.Models.Role>
+@{ ViewData["Title"] = "Roles"; }
+<div class="page-header"><div><span class="eyebrow">Administration</span><h1>Roles</h1><p>Create and manage access roles.</p></div><a asp-action="CreateRole" class="btn btn-primary">Add role</a></div>
+@if (TempData["SuccessMessage"] is string success) { <div class="alert alert-success">@success</div> }
+@if (TempData["ErrorMessage"] is string error) { <div class="alert alert-danger">@error</div> }
+<div class="panel table-panel"><div class="table-toolbar"><div><strong>All roles</strong><span>@(Model?.Count() ?? 0) roles</span></div></div><div class="table-responsive"><table class="table align-middle"><thead><tr><th>ID</th><th>Name</th><th>Description</th><th class="text-end">Actions</th></tr></thead><tbody>
+@if (Model != null && Model.Any()) { foreach (var item in Model) { <tr><td>@item.R_Id</td><td><strong>@item.R_Name</strong></td><td>@item.Description</td><td class="text-end"><div class="action-buttons"><a asp-action="searchRole" asp-route-id="@item.R_Id">View / edit</a><a asp-action="GetUsersByRole" asp-route-roleId="@item.R_Id">Users</a><form asp-action="deleteRole" asp-route-id="@item.R_Id" method="post" class="d-inline" onsubmit="return confirm('Delete this role?');"><button type="submit" class="btn btn-sm btn-outline-danger">Delete</button></form></div></td></tr> } }
+else { <tr><td colspan="4"><div class="empty-state"><strong>No roles yet</strong><span>Add a role to begin assigning access.</span><a asp-action="CreateRole" class="btn btn-primary">Add role</a></div></td></tr> }
+</tbody></table></div></div>

@@ -1,0 +1,12 @@
+@model project.Models.Branch
+@{ ViewData["Title"] = "Assign manager"; }
+<div class="page-header"><div><span class="eyebrow">Locations / @Model.B_Name</span><h1>Assign manager</h1><p>Choose a user by name for this branch's manager.</p></div></div>
+<div class="form-layout"><div class="panel form-panel">
+	<form asp-action="AssignManager" method="post">
+		<input type="hidden" name="branchId" value="@Model.B_Id" />
+		<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+		<div class="mb-3"><label class="form-label">Branch</label><input class="form-control" value="@Model.B_Name (#@Model.B_Id)" readonly /></div>
+		<div class="mb-3"><label for="managerId" class="form-label">Manager</label><select id="managerId" name="managerId" asp-items="ViewBag.Managers" class="form-select" required><option value="">Select a manager</option></select></div>
+		<div class="form-actions"><a asp-action="Index" class="btn btn-outline">Cancel</a><button type="submit" class="btn btn-primary">Assign manager</button></div>
+	</form>
+</div></div>

@@ -1,0 +1,9 @@
+@model IEnumerable<project.Models.Product>
+@{ ViewData["Title"] = "Products"; }
+<div class="page-header"><div><span class="eyebrow">Catalog</span><h1>Products</h1><p>Manage products, prices, and category assignments.</p></div><a asp-action="Create" class="btn btn-primary">Add product</a></div>
+@if (TempData["SuccessMessage"] is string success) { <div class="alert alert-success">@success</div> }
+@if (TempData["ErrorMessage"] is string error) { <div class="alert alert-danger">@error</div> }
+<div class="panel table-panel"><div class="table-toolbar"><div><strong>Product catalog</strong><span>@(Model?.Count() ?? 0) products</span></div></div><div class="table-responsive"><table class="table align-middle"><thead><tr><th>ID</th><th>Name</th><th>Cost</th><th>Price</th><th>Tax</th><th>Category</th><th class="text-end">Actions</th></tr></thead><tbody>
+@if (Model != null && Model.Any()) { foreach (var item in Model) { <tr><td>@item.P_Id</td><td><strong>@item.P_Name</strong></td><td>@item.Cost_Price</td><td>@item.Selling_Price</td><td>@item.Tax_Rate</td><td>@(item.C_IdNavigation?.C_Name ?? "Uncategorized")</td><td class="text-end"><div class="action-buttons"><a asp-action="Details" asp-route-id="@item.P_Id">View</a><a asp-action="Edit" asp-route-id="@item.P_Id">Edit</a><form asp-action="Delete" asp-route-id="@item.P_Id" method="post" class="d-inline" onsubmit="return confirm('Delete this product?');"><button type="submit" class="btn btn-sm btn-outline-danger">Delete</button></form></div></td></tr> } }
+else { <tr><td colspan="7"><div class="empty-state"><strong>No products yet</strong><span>Add a product to your catalog.</span><a asp-action="Create" class="btn btn-primary">Add product</a></div></td></tr> }
+</tbody></table></div></div>

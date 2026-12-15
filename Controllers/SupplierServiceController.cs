@@ -6,97 +6,121 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Identity.Client;
 namespace project.Controllers;
 
-public class SupplierService : Controller
+public class SupplierServiceController : Controller
 {
     private readonly PosDbContext db;
     private readonly ISupplierService _supplierService;
-    public SupplierService(PosDbContext db, ISupplierService supplierService)
+    public SupplierServiceController(PosDbContext db, ISupplierService supplierService)
     {
         this.db = db;
         this._supplierService = supplierService;
     }
+    [HttpGet]
+    public IActionResult AddSupplier()
+    {
+        return View();
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     public IActionResult AddSupplier(Supplier s)
     {
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            return View(s);
         }
         try
         {
             _supplierService.AddSupplier(s);
-            return Ok(new { message = "Supplier created successfully.", data = s });
+            TempData["SuccessMessage"] = "Supplier created successfully.";
+            return RedirectToAction(nameof(GetAllSuppliers));
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            ModelState.AddModelError(string.Empty, ex.Message);
+            return View(s);
         }
     }
+    [HttpGet]
     public IActionResult GetAllSuppliers()
     {
         try
         {
             var suppliers = _supplierService.GetAllSuppliers();
-            return Ok(suppliers);
+            return View(suppliers);
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
         }
     }
+    [HttpGet]
     public IActionResult SearchSupplierById(int id)
     {
         try
         {
             var supplier = _supplierService.SearchSupplierById(id);
-            return Ok(supplier);
+            return View("SearchSupplierById", supplier);
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
         }
     }
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     public IActionResult UpdateSupplier(int id, Supplier s)
     {
+        if (id != s.S_Id)
+        {
+            ModelState.AddModelError(string.Empty, "The supplier ID does not match the submitted supplier.");
+        }
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            return View("~/Views/SupplierService/SearchSupplierById.cshtml", s);
         }
         try
         {
             _supplierService.UpdateSupplier(id, s);
-            return Ok(new { message = "Supplier updated successfully.", data = s });
+            TempData["SuccessMessage"] = "Supplier updated successfully.";
+            return RedirectToAction(nameof(GetAllSuppliers));
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            ModelState.AddModelError(string.Empty, ex.Message);
+            return View("~/Views/SupplierService/SearchSupplierById.cshtml", s);
         }
     }
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     public IActionResult DeleteSupplier(int id)
     {
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
         }
         try
         {
             _supplierService.DeleteSupplier(id);
-            return Ok(new { message = "Supplier deleted successfully." });
+            TempData["SuccessMessage"] = "Supplier deleted successfully.";
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            TempData["ErrorMessage"] = ex.Message;
         }
+        return RedirectToAction(nameof(GetAllSuppliers));
     }
+    [HttpGet]
     public IActionResult GetSupplierPurchases(int supplierId)
     {
         try
         {
             var purchases = _supplierService.GetSupplierPurchases(supplierId);
-            return Ok(purchases);
+            return View("~/Views/SupplierService/GetSupplierPurchases.cshtml", purchases);
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
         }
     }
 }

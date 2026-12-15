@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace project.Models;
 
@@ -21,7 +22,9 @@ public partial class Sale_Detail
 
     public int P_Id { get; set; }
 
+    [ValidateNever]
     public virtual Product P_IdNavigation { get; set; } = null!;
 
+    [ValidateNever]
     public virtual Sale S_IdNavigation { get; set; } = null!;
 }

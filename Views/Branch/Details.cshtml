@@ -1,0 +1,7 @@
+@model project.Models.Branch
+@{ ViewData["Title"] = "Branch details"; }
+<div class="page-header"><div><span class="eyebrow">Location / Branch #@Model.B_Id</span><h1>@Model.B_Name</h1><p>Branch profile and assigned manager.</p></div><div class="header-actions"><a asp-action="Index" class="btn btn-outline">Back to branches</a><a asp-action="Edit" asp-route-id="@Model.B_Id" class="btn btn-primary">Edit branch</a></div></div>
+<div class="detail-layout">
+	<aside class="profile-card"><span class="profile-avatar">@Model.B_Name.Substring(0, 1).ToUpperInvariant()</span><h2>@Model.B_Name</h2><p>Branch #@Model.B_Id</p><span class="status-badge">@(Model.Manager == null ? "Not assigned" : $"{Model.Manager.F_Name} {Model.Manager.L_Name}")</span><a asp-action="Manager" asp-route-branchId="@Model.B_Id" class="btn btn-outline mt-3">View manager</a></aside>
+	<section class="panel detail-panel"><div class="panel-header"><h2>Branch information</h2></div><dl class="detail-list"><div><dt>Branch ID</dt><dd>@Model.B_Id</dd></div><div><dt>Branch name</dt><dd>@Model.B_Name</dd></div><div><dt>Address</dt><dd>@Model.Address</dd></div><div><dt>Phone</dt><dd>@Model.Phone</dd></div><div><dt>Email</dt><dd>@Model.Email</dd></div><div><dt>Manager</dt><dd>@(Model.Manager == null ? "Not assigned" : $"{Model.Manager.F_Name} {Model.Manager.L_Name}")</dd></div></dl></section>
+</div>

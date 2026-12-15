@@ -29,8 +29,13 @@ public class PurchaseServices : IPurchaseServices
         return purchase;
     }
 
-    public void AddPurchaseItem( Purchase_Detail detail)
+    public void AddPurchaseItem(Purchase_Detail detail)
     {
+        if (!int.TryParse(detail.Quantity, out var quantity) || quantity <= 0)
+        {
+            throw new ArgumentException("Quantity must be a positive whole number.");
+        }
+
         var purchase = db.Purchases.Find(detail.Purchase_P_Id);
         if (purchase == null)
         {
@@ -39,25 +44,27 @@ public class PurchaseServices : IPurchaseServices
 
     
 
-        var product = db.Products.Find(detail.PD_Id);
+        var product = db.Products.Find(detail.Product_P_Id);
         if (product == null)
         {
             throw new Exception("Product not found.");
         }
 
         var existingDetail = db.Purchase_Details
-            .FirstOrDefault(d => d.PD_Id == purchase.P_Id && d.Product_P_Id == detail.Product_P_Id);
+            .FirstOrDefault(d => d.Purchase_P_Id == purchase.P_Id && d.Product_P_Id == detail.Product_P_Id);
 
         if (existingDetail != null)
         {
-            existingDetail.Quantity += detail.Quantity;
-            existingDetail.Cost_Price= detail.Cost_Price;
-            existingDetail.Line_Total = int.Parse(existingDetail.Quantity) * existingDetail.Cost_Price;
+            existingDetail.Quantity = (int.Parse(existingDetail.Quantity) + quantity).ToString();
+            existingDetail.Cost_Price = detail.Cost_Price;
+            existingDetail.Discount = detail.Discount;
+            existingDetail.Tax_Amount = detail.Tax_Amount;
+            existingDetail.Line_Total = (int.Parse(existingDetail.Quantity) * existingDetail.Cost_Price) - existingDetail.Discount + existingDetail.Tax_Amount;
         }
         else
         {
-            detail.Purchase_P_Id =purchase.P_Id;
-            detail.Line_Total = int.Parse(detail.Quantity) * detail.Cost_Price;
+            detail.Purchase_P_Id = purchase.P_Id;
+            detail.Line_Total = (quantity * detail.Cost_Price) - detail.Discount + detail.Tax_Amount;
             db.Purchase_Details.Add(detail);
         }
 
@@ -101,7 +108,7 @@ public class PurchaseServices : IPurchaseServices
 
         var total = db.Purchase_Details
             .Where(d => d.Purchase_P_Id == purchaseId)
-            .Sum(d => int.Parse(d.Quantity) * d.Cost_Price);
+            .Sum(d => d.Line_Total);
 
         purchase.Total_Amount = total;
         db.SaveChanges();

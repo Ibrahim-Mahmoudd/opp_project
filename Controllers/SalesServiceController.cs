@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using project.Models;
 using project.Data;
 using project.Services.Interface;
@@ -6,128 +7,167 @@ using project.Services.Interface;
 
 namespace project.Controllers;
 
-public class SalesService : Controller
+public class SalesServiceController : Controller
 {
     private readonly ISalesService _salesService;
+    private readonly PosDbContext _db;
 
-    public SalesService(ISalesService salesService)
+    public SalesServiceController(ISalesService salesService, PosDbContext db)
     {
         _salesService = salesService;
+        _db = db;
+    }
+
+    private void PopulateSaleOptions()
+    {
+        ViewBag.Customers = new SelectList(_db.Customers.OrderBy(customer => customer.Name), "C_Id", "Name");
+        ViewBag.Branches = new SelectList(_db.Branches.OrderBy(branch => branch.B_Name), "B_Id", "B_Name");
+        ViewBag.Users = new SelectList(_db.Users.OrderBy(user => user.F_Name), "User_Id", "F_Name");
+        ViewBag.Products = _db.Products.OrderBy(product => product.P_Name).ToList();
+        
+
+    }
+
+    [HttpGet]
+    public IActionResult CreateSales()
+    {
+        PopulateSaleOptions();
+        return View(new Sale { Sale_Date = DateOnly.FromDateTime(DateTime.Today), Status = "Open" });
     }
 
     // POST: SalesService/CreateSales
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public IActionResult CreateSales(Sale s)
     {
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            PopulateSaleOptions();
+            return View(s);
         }
 
         try
         {
             _salesService.createsales(s);
-            return Ok(new { message = "Sales created successfully.", data = s });
+            TempData["SuccessMessage"] = "Sale created successfully.";
+            return RedirectToAction(nameof(GetAllSales));
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            ModelState.AddModelError(string.Empty, ex.Message);
+            PopulateSaleOptions();
+            return View(s);
         }
     }
 
     // POST: SalesService/AddSaleItem
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public IActionResult AddSaleItem(Sale_Detail s)
     {
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            TempData["ErrorMessage"] = "Enter valid sale item details.";
+            return RedirectToAction(nameof(GetSaleById), new { saleId = s.S_Id });
         }
 
         try
         {
             _salesService.AddSaleItem(s);
-            return Ok(new { message = "Sale item added successfully.", data = s });
+            TempData["SuccessMessage"] = "Sale item added successfully.";
+            return RedirectToAction(nameof(GetSaleById), new { saleId = s.S_Id });
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            TempData["ErrorMessage"] = ex.Message;
+            return RedirectToAction(nameof(GetSaleById), new { saleId = s.S_Id });
         }
     }
 
-    // DELETE: SalesService/RemoveSaleItem/{id}
-    [HttpDelete]
-    public IActionResult RemoveSaleItem(int id)
+    // POST: SalesService/RemoveSaleItem/{id}
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult RemoveSaleItem(int id, int saleId)
     {
         try
         {
             _salesService.RemoveSaleItem(id);
-            return Ok(new { message = "Sale item removed successfully." });
+            _salesService.calculateTotal(saleId);
+            TempData["SuccessMessage"] = "Sale item removed.";
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            TempData["ErrorMessage"] = ex.Message;
         }
+        return RedirectToAction(nameof(GetSaleById), new { saleId });
     }
 
     // POST: SalesService/CalculateLineItemTotal/{saleDetailId}
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public IActionResult CalculateLineItemTotal(int saleDetailId)
     {
         try
         {
             _salesService.CalculateLineItemTotal(saleDetailId);
-            return Ok(new { message = "Line item total calculated successfully." });
+            TempData["SuccessMessage"] = "Sale item total recalculated.";
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            TempData["ErrorMessage"] = ex.Message;
         }
+        return RedirectToAction(nameof(GetAllSales));
     }
 
     // POST: SalesService/CalculateTotal/{saleId}
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public IActionResult CalculateTotal(int saleId)
     {
         try
         {
             _salesService.calculateTotal(saleId);
-            return Ok(new { message = "Sale total calculated successfully." });
+            TempData["SuccessMessage"] = "Sale total recalculated.";
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            TempData["ErrorMessage"] = ex.Message;
         }
+        return RedirectToAction(nameof(GetSaleById), new { saleId });
     }
 
     // POST: SalesService/CancelSale/{saleId}
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public IActionResult CancelSale(int saleId)
     {
         try
         {
             _salesService.cancelSale(saleId);
-            return Ok(new { message = "Sale cancelled successfully." });
+            TempData["SuccessMessage"] = "Sale cancelled.";
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            TempData["ErrorMessage"] = ex.Message;
         }
+        return RedirectToAction(nameof(GetSaleById), new { saleId });
     }
 
     // POST: SalesService/CompleteSale/{saleId}
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public IActionResult CompleteSale(int saleId)
     {
         try
         {
             _salesService.completeSale(saleId);
-            return Ok(new { message = "Sale completed successfully." });
+            TempData["SuccessMessage"] = "Sale completed.";
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            TempData["ErrorMessage"] = ex.Message;
         }
+        return RedirectToAction(nameof(GetSaleById), new { saleId });
     }
 
     // GET: SalesService/GetSaleById/{saleId}
@@ -136,12 +176,16 @@ public class SalesService : Controller
     {
         try
         {
+            var products = _db.Products.OrderBy(product => product.P_Name).ToList();
+            ViewBag.Products = products;
+            ViewBag.ProductPrices = products.ToDictionary(p => p.P_Id, p => p.Cost_Price);
             var sale = _salesService.GetSaleById(saleId);
-            return Ok(sale);
+            PopulateSaleOptions();
+            return View("GetSaleById", sale);
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
         }
     }
 
@@ -152,11 +196,11 @@ public class SalesService : Controller
         try
         {
             var sales = _salesService.GetAllSales();
-            return Ok(sales);
+            return View(sales);
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
         }
     }
 
@@ -167,11 +211,11 @@ public class SalesService : Controller
         try
         {
             var sales = _salesService.GetSalesByBranch(branchId);
-            return Ok(sales);
+            return View("GetSalesByBranch", sales);
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
         }
     }
 
@@ -181,17 +225,18 @@ public class SalesService : Controller
     {
         if (startDate > endDate)
         {
-            return BadRequest(new { error = "Start date cannot be after end date." });
+            ModelState.AddModelError(string.Empty, "The start date must be on or before the end date.");
+            return View("GetSalesByDateRange", new List<Sale>());
         }
 
         try
         {
             var sales = _salesService.GetSalesByDateRange(startDate, endDate);
-            return Ok(sales);
+            return View("GetSalesByDateRange", sales);
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
         }
     }
 }

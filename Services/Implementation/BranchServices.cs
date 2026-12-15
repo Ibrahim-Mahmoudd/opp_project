@@ -50,7 +50,6 @@ public class BranchServices : IBranchServices
         {
             throw new Exception("Branch not found.");
         }
-        throw new NotImplementedException();
     }
 
     public Branch searchBranch(int id)

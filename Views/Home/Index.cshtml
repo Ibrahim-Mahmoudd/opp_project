@@ -1,8 +1,35 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
+﻿@{ ViewData["Title"] = "Dashboard"; }
+<div class="dashboard-hero">
+    <div>
+        <span class="eyebrow">Today</span>
+        <h1>Good to see you</h1>
+        <p>Everything you need to run your point-of-sale operations.</p>
+    </div>
+    <a asp-controller="SalesService" asp-action="GetAllSales" class="btn btn-light">View sales</a>
+</div>
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="module-grid">
+    <a asp-controller="SalesService" asp-action="GetAllSales" class="module-card"><span class="module-icon module-green">$</span><span><small>Transactions</small><strong>Sales</strong></span><b>›</b></a>
+    <a asp-controller="PurchaseService" asp-action="GetAllPurchases" class="module-card"><span class="module-icon module-blue">▦</span><span><small>Stock incoming</small><strong>Purchases</strong></span><b>›</b></a>
+    <a asp-controller="InventoryService" asp-action="GetAllInventoryItems" class="module-card"><span class="module-icon module-orange">▤</span><span><small>Current levels</small><strong>Inventory</strong></span><b>›</b></a>
+    <a asp-controller="CustomerService" asp-action="viewAllCustomers" class="module-card"><span class="module-icon module-purple">♟</span><span><small>Relationships</small><strong>Customers</strong></span><b>›</b></a>
+</div>
+
+<div class="section-grid">
+    <section class="panel"><div class="panel-header"><div><span class="eyebrow">Quick access</span><h2>Core operations</h2></div></div>
+        <div class="quick-grid">
+            <a asp-controller="ProductService" asp-action="Index">Products <span>›</span></a>
+            <a asp-controller="CategoryService" asp-action="viewAllCategories">Categories <span>›</span></a>
+            <a asp-controller="SupplierService" asp-action="GetAllSuppliers">Suppliers <span>›</span></a>
+            <a asp-controller="Branch" asp-action="Index">Branches <span>›</span></a>
+        </div>
+    </section>
+    <section class="panel"><div class="panel-header"><div><span class="eyebrow">Team</span><h2>Administration</h2></div></div>
+        <div class="quick-grid">
+            <a asp-controller="User" asp-action="Index">Users <span>›</span></a>
+            <a asp-controller="RoleService" asp-action="GetAllRoles">Roles <span>›</span></a>
+            <a asp-controller="StockTransferService" asp-action="GetAllStockTransfers">Stock transfers <span>›</span></a>
+            <a asp-controller="InventoryTransactionService" asp-action="GetAllInventoryTransactions">Transactions <span>›</span></a>
+        </div>
+    </section>
 </div>

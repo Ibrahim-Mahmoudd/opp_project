@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
-using project.Models;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore.SqlServer;
 using project.Data;
+using project.Models;
 using project.Services.Interface;
 
 namespace project.Controllers;
@@ -17,55 +18,85 @@ public class InventoryTransactionServiceController : Controller
         _inventoryTransactionService = inventoryTransactionService;
     }
 
+
     // GET: InventoryTransactionService
     [HttpGet]
     public IActionResult GetAllInventoryTransactions()
     {
         var transactions = _inventoryTransactionService.GetAllInventoryTransactions();
-        return Ok(transactions);
+        return View(transactions);
     }
 
     // GET: InventoryTransactionService/{id}
-    [HttpGet("{id}")]
+    [HttpGet("/InventoryTransactionService/{id:int}")]
     public IActionResult GetInventoryTransactionById(int id)
     {
         var transaction = _inventoryTransactionService.GetInventoryTransactionById(id);
         if (transaction == null)
         {
-            return NotFound();  
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });  
         }
-        return Ok(transaction);
+        return View("GetInventoryTransactionById", transaction);
     }
 
     // GET: InventoryTransactionService/Product/{productId}
-    [HttpGet("Product/{productId}")]
+    [HttpGet("/InventoryTransactionService/Product/{productId:int}")]
+    [HttpGet("/InventoryTransactionService/Product")]
     public IActionResult GetInventoryTransactionsByProductId(int productId)
     {
         var transactions = _inventoryTransactionService.GetInventoryTransactionsByProductId(productId);
-        return Ok(transactions);    
+        return View("GetInventoryTransactionsByProductId", transactions);
     }
 
     // GET: InventoryTransactionService/Branch/{branchId}
-    [HttpGet("Branch/{branchId}")]
+    [HttpGet("/InventoryTransactionService/Branch/{branchId:int}")]
+    [HttpGet("/InventoryTransactionService/Branch")]
     public IActionResult GetInventoryTransactionsByBranchId(int branchId)
     {
         var transactions = _inventoryTransactionService.GetInventoryTransactionsByBranchId(branchId);
-        return Ok(transactions);    
+        return View("GetInventoryTransactionsByBranchId", transactions);
     }
 
+    
+    private void LoadDropdowns()
+    {
+        // تأكد من أسماء الأعمدة في جداولك:
+        // الفرع: غالباً B_Id و B_Name
+        ViewBag.Branches = new SelectList(_dbContext.Branches.ToList(), "B_Id", "B_Name");
+
+        // المنتج: غالباً P_Id و P_Name (أو Name حسب اسم العمود في موديل المنتج)
+        ViewBag.Products = new SelectList(_dbContext.Products.ToList(), "P_Id", "P_Name");
+
+        // المستخدم: غالباً User_Id أو Id، والاسم F_Name (أو دمج الاسم الأول والأخير)
+        var users = _dbContext.Users
+            .Select(u => new { u.User_Id, FullName = u.F_Name + " " + u.L_Name })
+            .ToList();
+        ViewBag.Users = new SelectList(users, "User_Id", "FullName");
+    }
+
+    [HttpGet]
+    public IActionResult CreateInventoryTransaction()
+    {
+        LoadDropdowns();
+       
+        return View(new Inv_Tran { Created_At = DateTime.Now.ToString("yyyy-MM-ddTHH:mm") });
+    }
     // POST: InventoryTransactionService
+    
     [HttpPost]
-    public IActionResult CreateInventoryTransaction([FromBody] Inv_Tran transaction)
+    [ValidateAntiForgeryToken]
+    public IActionResult CreateInventoryTransaction(Inv_Tran model)
     {
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            LoadDropdowns(); // مهم جداً لكي لا تفرغ القوائم إذا فشل الحفظ
+            return View(model);
         }
-        else
-        {
-            _inventoryTransactionService.CreateInventoryTransaction(transaction);
-            return Ok(new { message = "Inventory transaction created successfully.", data = transaction });
-        }
+
+        // باقي كود الحفظ...
+        _dbContext.Inv_Trans.Add(model);
+        _dbContext.SaveChanges();
+        return RedirectToAction(nameof(GetAllInventoryTransactions));
     }
-    
+
 }

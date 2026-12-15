@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 using project.Models;
-using Microsoft.EntityFrameworkCore.SqlServer;
 using project.Data;
 using project.Services.Interface;
 
@@ -18,23 +19,60 @@ public class StockTransferServiceController : Controller
         _stockTransferService = stockTransferService;
     }
 
+    private void PopulateCreateOptions(int? selectedPurchaseId = null, int? selectedBranchId = null)
+    {
+        var purchases = db.Purchases
+            .Include(purchase => purchase.S_IdNavigation)
+            .OrderByDescending(purchase => purchase.P_Date)
+            .ToList()
+            .Select(purchase => new
+            {
+                purchase.P_Id,
+                DisplayName = $"Purchase #{purchase.P_Id} - {purchase.S_IdNavigation.S_Name}"
+            })
+            .ToList();
+
+        ViewBag.SourcePurchases = new SelectList(purchases, "P_Id", "DisplayName", selectedPurchaseId);
+        ViewBag.Branches = new SelectList(db.Branches.OrderBy(branch => branch.B_Name), "B_Id", "B_Name", selectedBranchId);
+    }
+
+    private void PopulateDisplayNames()
+    {
+        ViewBag.BranchNames = db.Branches.ToDictionary(branch => branch.B_Id, branch => branch.B_Name);
+        ViewBag.PurchaseNames = db.Purchases
+            .Include(purchase => purchase.S_IdNavigation)
+            .ToDictionary(purchase => purchase.P_Id, purchase => $"Purchase #{purchase.P_Id} - {purchase.S_IdNavigation.S_Name}");
+    }
+
+    [HttpGet("/StockTransferService/CreateStockTransfer")]
+    public IActionResult CreateStockTransfer()
+    {
+        PopulateCreateOptions();
+        return View(new Stock_Tran { Trans_Date = DateOnly.FromDateTime(DateTime.Today), Status = "Pending" });
+    }
+
     // Post: /StockTransferService/CreateStockTransfer
     [HttpPost("/StockTransferService/CreateStockTransfer")]
+    [ValidateAntiForgeryToken]
     public IActionResult CreateStockTransfer(Stock_Tran transfer)
     {
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            PopulateCreateOptions(transfer.From_B_Id, transfer.To_B_Id);
+            return View(transfer);
         }
 
         try
         {
             _stockTransferService.CreateStockTransfer(transfer);
-            return Ok(new { message = "Stock transfer created successfully.", data = transfer });
+            TempData["SuccessMessage"] = "Stock transfer created.";
+            return RedirectToAction(nameof(GetAllStockTransfers));
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            ModelState.AddModelError(string.Empty, ex.Message);
+            PopulateCreateOptions(transfer.From_B_Id, transfer.To_B_Id);
+            return View(transfer);
         }
     }
 
@@ -43,7 +81,9 @@ public class StockTransferServiceController : Controller
     public IActionResult GetAllStockTransfers()
     {
         var transfers = _stockTransferService.GetAllStockTransfers();
-        return Ok(transfers);
+        PopulateDisplayNames();
+        PopulateCreateOptions();
+        return View(transfers);
     }
 
     // Get: /StockTransferService/GetStockTransferById
@@ -51,14 +91,13 @@ public class StockTransferServiceController : Controller
     public IActionResult GetStockTransferById(int transferId)
     {
         var transfer = _stockTransferService.GetStockTransferById(transferId);
-        if (transfer != null)
+        if (transfer == null)
         {
-            return Ok(transfer);
+            TempData["ErrorMessage"] = "Stock transfer was not found.";
+            return RedirectToAction(nameof(GetAllStockTransfers));
         }
-        else
-        {
-            return NotFound(new { message = "Stock transfer not found." });
-        }
+        PopulateDisplayNames();
+        return View("GetStockTransferById", transfer);
     }
 
     // Get: /StockTransferService/GetStockTransfersBySourceBranchId
@@ -66,7 +105,9 @@ public class StockTransferServiceController : Controller
     public IActionResult GetStockTransfersBySourceBranchId(int sourceBranchId)
     {
         var transfers = _stockTransferService.GetStockTransfersBySourceBranchId(sourceBranchId);
-        return Ok(transfers);
+        PopulateDisplayNames();
+        PopulateCreateOptions(sourceBranchId);
+        return View("GetStockTransfersBySourceBranchId", transfers);
     }
 
     // Get: /StockTransferService/GetStockTransfersByDestinationBranchId
@@ -74,37 +115,43 @@ public class StockTransferServiceController : Controller
     public IActionResult GetStockTransfersByDestinationBranchId(int destinationBranchId)
     {
         var transfers = _stockTransferService.GetStockTransfersByDestinationBranchId(destinationBranchId);
-        return Ok(transfers);
+        PopulateDisplayNames();
+        PopulateCreateOptions(selectedBranchId: destinationBranchId);
+        return View("GetStockTransfersByDestinationBranchId", transfers);
     }
     
     // Post: /StockTransferService/CancelStockTransfer
     [HttpPost("/StockTransferService/CancelStockTransfer")]
+    [ValidateAntiForgeryToken]
     public IActionResult CancelStockTransfer(int transferId)
     {
         try
         {
             _stockTransferService.CancelStockTransfer(transferId);
-            return Ok(new { message = "Stock transfer cancelled successfully." });
+            TempData["SuccessMessage"] = "Stock transfer cancelled.";
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            TempData["ErrorMessage"] = ex.Message;
         }
+        return RedirectToAction(nameof(GetAllStockTransfers));
     }
     
     // Post: /StockTransferService/ApproveStockTransfer
     [HttpPost("/StockTransferService/ApproveStockTransfer")]
+    [ValidateAntiForgeryToken]
     public IActionResult ApproveStockTransfer(int transferId)
     {
         try
         {
             _stockTransferService.ApproveStockTransfer(transferId);
-            return Ok(new { message = "Stock transfer approved successfully." });
+            TempData["SuccessMessage"] = "Stock transfer approved.";
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            TempData["ErrorMessage"] = ex.Message;
         }
+        return RedirectToAction(nameof(GetAllStockTransfers));
     }
 
     

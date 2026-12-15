@@ -43,8 +43,8 @@ public class CustomerService : ICustomerService
             customer.Name = c.Name;
             customer.Address = c.Address;
             customer.Phone = c.Phone;
-        
-            
+            customer.B_Id = c.B_Id;
+
             db.SaveChanges();
         }
         else

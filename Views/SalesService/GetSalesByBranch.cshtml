@@ -1,0 +1,4 @@
+@model IEnumerable<project.Models.Sale>
+@{ ViewData["Title"] = "Sales by branch"; }
+<div class="page-header"><div><span class="eyebrow">Sales</span><h1>Branch sales</h1><p>Transactions made at the selected branch.</p></div><a asp-action="GetAllSales" class="btn btn-outline">All sales</a></div>
+<div class="panel table-panel"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>ID</th><th>Date</th><th>Status</th><th>Subtotal</th><th>Discount</th><th>Tax</th><th>Total</th><th>Customer</th><th></th></tr></thead><tbody>@if (Model.Any()) { foreach (var item in Model) { <tr><td>#@item.S_Id</td><td>@item.Sale_Date</td><td>@item.Status</td><td>@item.Sub_Total</td><td>@item.Discount</td><td>@item.Tax_Amount</td><td>@item.Grand_Total</td><td>@item.C_Id</td><td><a asp-action="GetSaleById" asp-route-saleId="@item.S_Id">Open</a></td></tr> } } else { <tr><td colspan="9">No sales found for this branch.</td></tr> }</tbody></table></div></div>

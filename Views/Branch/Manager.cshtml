@@ -1,0 +1,7 @@
+@model project.Models.User
+@{ ViewData["Title"] = "Branch manager"; var branch = (project.Models.Branch)ViewBag.Branch; }
+<div class="page-header"><div><span class="eyebrow">Locations / @branch.B_Name</span><h1>Branch manager</h1><p>Manager assigned to branch #@branch.B_Id.</p></div><div class="header-actions"><a asp-action="Index" class="btn btn-outline">Back to branches</a><a asp-action="AssignManager" asp-route-branchId="@branch.B_Id" class="btn btn-primary">Change manager</a></div></div>
+<div class="detail-layout">
+	<aside class="profile-card"><span class="profile-avatar">@Model.F_Name.Substring(0, 1).ToUpperInvariant()@Model.L_Name.Substring(0, 1).ToUpperInvariant()</span><h2>@Model.F_Name @Model.L_Name</h2><p>User #@Model.User_Id</p><span class="status-badge">Branch manager</span></aside>
+	<section class="panel detail-panel"><div class="panel-header"><h2>Manager information</h2></div><dl class="detail-list"><div><dt>User ID</dt><dd>@Model.User_Id</dd></div><div><dt>Name</dt><dd>@Model.F_Name @Model.L_Name</dd></div><div><dt>Email</dt><dd>@Model.Email</dd></div><div><dt>Phone</dt><dd>@Model.Phone</dd></div><div><dt>Branch</dt><dd>@branch.B_Name (#@branch.B_Id)</dd></div></dl></section>
+</div>

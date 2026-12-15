@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace project.Models;
 
@@ -19,5 +20,6 @@ public partial class Payment
 
     public int S_Id { get; set; }
 
+    [ValidateNever]
     public virtual Sale S_IdNavigation { get; set; } = null!;
 }

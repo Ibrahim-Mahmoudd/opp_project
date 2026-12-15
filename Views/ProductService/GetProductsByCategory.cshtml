@@ -1,0 +1,4 @@
+@model IEnumerable<project.Models.Product>
+@{ ViewData["Title"] = "Products by category"; }
+<div class="page-header"><div><span class="eyebrow">Catalog</span><h1>Products by category</h1><p>Products that belong to the selected category.</p></div><a asp-action="Index" class="btn btn-outline">All products</a></div>
+<div class="panel table-panel"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>ID</th><th>Name</th><th>Cost</th><th>Price</th><th>Tax</th><th>Category</th><th></th></tr></thead><tbody>@if (Model.Any()) { foreach (var item in Model) { <tr><td>@item.P_Id</td><td>@item.P_Name</td><td>@item.Cost_Price</td><td>@item.Selling_Price</td><td>@item.Tax_Rate</td><td>@(item.C_IdNavigation?.C_Name ?? "Uncategorized")</td><td><a asp-action="Details" asp-route-id="@item.P_Id">Details</a></td></tr> } } else { <tr><td colspan="7">No products found in this category.</td></tr> }</tbody></table></div></div>

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using project.Models;
-using Microsoft.EntityFrameworkCore.SqlServer;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 using project.Data;
 using project.Services.Interface;
 
@@ -16,69 +17,115 @@ public class CustomerServiceController : Controller
         _customerService = customerService;
     }
 
+    private void PopulateBranches(int? selectedBranchId = null)
+    {
+        ViewBag.Branches = new SelectList(db.Branches.OrderBy(branch => branch.B_Name), "B_Id", "B_Name", selectedBranchId);
+    }
+
+    [HttpGet]
+    public IActionResult CreateCustomer()
+    {
+        PopulateBranches();
+        return View(new Customer());
+    }
+
     // Post: /CustomerService/addCustomer
     [HttpPost]
-    public IActionResult addCustomer(Customer c )
+    [ValidateAntiForgeryToken]
+    public IActionResult addCustomer(Customer c)
     {
+        if (!c.B_Id.HasValue)
+        {
+            ModelState.AddModelError(nameof(c.B_Id), "Please select a branch.");
+        }
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            PopulateBranches(c.B_Id);
+            return View("CreateCustomer", c);
         }
 
         try
         {
             _customerService.addCustomer(c);
-            return Ok(new { message = "Customer created successfully.", data = c });
+            TempData["SuccessMessage"] = "Customer created successfully.";
+            return RedirectToAction(nameof(viewAllCustomers));
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            ModelState.AddModelError(string.Empty, ex.Message);
+            PopulateBranches(c.B_Id);
+            return View("CreateCustomer", c);
         }
-        
-        
     }
 
     
-    // Delete: /CustomerService/deleteCustomer
-    [HttpDelete]
+    // Post: /CustomerService/deleteCustomer
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     public IActionResult deleteCustomer(int id)
     {
-        _customerService.deleteCustomer(id);
-        return Ok (new { message = "Customer deleted successfully." });
+        try
+        {
+            _customerService.deleteCustomer(id);
+            TempData["SuccessMessage"] = "Customer deleted successfully.";
+        }
+        catch (Exception ex)
+        {
+            TempData["ErrorMessage"] = ex.Message;
+        }
+        return RedirectToAction(nameof(viewAllCustomers));
     }
     
-    // Put: /CustomerService/updateCustomer
-    [HttpPut]
-    public IActionResult updateCustomer(int id , Customer c)
+    // Post: /CustomerService/updateCustomer
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult updateCustomer(int id, Customer c)
     {
+        if (!c.B_Id.HasValue)
+        {
+            ModelState.AddModelError(nameof(c.B_Id), "Please select a branch.");
+        }
+        if (id != c.C_Id)
+        {
+            ModelState.AddModelError(string.Empty, "The customer ID does not match the submitted customer.");
+        }
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            PopulateBranches(c.B_Id);
+            return View("~/Views/CustomerService/SearchCustomer.cshtml", c);
         }
 
         try
         {
             _customerService.updateCustomer(id, c);
-            return Ok(new { message = "Customer updated successfully.", data = c });
+            TempData["SuccessMessage"] = "Customer updated successfully.";
+            return RedirectToAction(nameof(viewAllCustomers));
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            ModelState.AddModelError(string.Empty, ex.Message);
+            PopulateBranches(c.B_Id);
+            return View("~/Views/CustomerService/SearchCustomer.cshtml", c);
         }
     }
-    
+
     // Get: /CustomerService/searchCustomer
     [HttpGet]
     public IActionResult searchCustomer(int id)
     {
         try
         {
-            var customer = _customerService.searchCustomer(id);
-            return Ok(new { message = "Customer found.", data = customer });
+            var customer = db.Customers.Include(item => item.B_IdNavigation).FirstOrDefault(item => item.C_Id == id);
+            if (customer == null)
+            {
+                throw new InvalidOperationException("Customer was not found.");
+            }
+            PopulateBranches(customer.B_Id);
+            return View("SearchCustomer", customer);
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
         }
     }
 
@@ -86,8 +133,8 @@ public class CustomerServiceController : Controller
     [HttpGet]
     public IActionResult viewAllCustomers ()
     {
-        var customers = _customerService.viewAllCustomers();
-        return Ok (customers);
+        var customers = db.Customers.Include(customer => customer.B_IdNavigation).ToList();
+        return View(customers);
     }
 
     // Get: /CustomerService/getcustomersales
@@ -97,11 +144,11 @@ public class CustomerServiceController : Controller
         try
         {
             var sales = _customerService.getcustomersales(customerId);
-            return Ok(new { message = "Customer sales retrieved successfully.", data = sales });
+            return View("getcustomersales", sales);
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
         }
     }
 }

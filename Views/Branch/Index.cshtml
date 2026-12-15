@@ -1,0 +1,36 @@
+@model IEnumerable<project.Models.Branch>
+@{ ViewData["Title"] = "Branches"; }
+<div class="page-header">
+	<div><span class="eyebrow">Locations</span><h1>Branches</h1><p>Manage your store locations, contact details, and assigned managers.</p></div>
+	<a asp-action="Create" class="btn btn-primary"><span>+</span> Add branch</a>
+</div>
+@if (TempData["SuccessMessage"] is string successMessage) { <div class="alert alert-success">@successMessage</div> }
+@if (TempData["ErrorMessage"] is string errorMessage) { <div class="alert alert-danger">@errorMessage</div> }
+<div class="panel table-panel">
+	<div class="table-toolbar"><div><strong>All branches</strong><span>@(Model?.Count() ?? 0) locations</span></div></div>
+	<div class="table-responsive"><table class="table align-middle">
+		<thead><tr><th>Branch</th><th>Address</th><th>Phone</th><th>Email</th><th>Manager</th><th class="text-end">Actions</th></tr></thead>
+		<tbody>
+		@if (Model != null && Model.Any())
+		{
+			foreach (var branch in Model)
+			{
+				<tr>
+					<td><div class="user-cell"><span class="table-avatar">@branch.B_Name.Substring(0, 1).ToUpperInvariant()</span><div><strong>@branch.B_Name</strong><small>Branch #@branch.B_Id</small></div></div></td>
+					<td>@branch.Address</td><td>@branch.Phone</td><td>@branch.Email</td><td><span class="status-badge">@(branch.Manager == null ? "Not assigned" : $"{branch.Manager.F_Name} {branch.Manager.L_Name}")</span></td>
+					<td class="text-end"><div class="action-buttons">
+						<a asp-action="Details" asp-route-id="@branch.B_Id">View</a>
+						<a asp-action="Edit" asp-route-id="@branch.B_Id">Edit</a>
+						<a asp-action="AssignManager" asp-route-branchId="@branch.B_Id">Assign manager</a>
+						<form asp-action="Delete" asp-route-id="@branch.B_Id" method="post" class="d-inline" onsubmit="return confirm('Delete this branch?');"><button type="submit" class="btn btn-sm btn-outline-danger">Delete</button></form>
+					</div></td>
+				</tr>
+			}
+		}
+		else
+		{
+			<tr><td colspan="6"><div class="empty-state"><strong>No branches yet</strong><span>Create your first branch to get started.</span><a asp-action="Create" class="btn btn-primary">Add branch</a></div></td></tr>
+		}
+		</tbody>
+	</table></div>
+</div>

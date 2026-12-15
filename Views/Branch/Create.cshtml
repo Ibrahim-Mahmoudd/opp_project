@@ -1,0 +1,18 @@
+@model project.Models.Branch
+@{ ViewData["Title"] = "Add branch"; }
+<div class="page-header"><div><span class="eyebrow">Locations</span><h1>Add branch</h1><p>Add a branch and assign an existing manager.</p></div></div>
+<div class="form-layout"><div class="panel form-panel">
+	<form asp-action="Create" method="post">
+		<div asp-validation-summary="All" class="alert alert-danger"></div>
+		<div class="form-grid">
+			<div class="field"><label asp-for="B_Id" class="form-label">Branch ID</label><input asp-for="B_Id" class="form-control" type="number" min="1" placeholder="Unique branch ID" /><span asp-validation-for="B_Id" class="text-danger"></span></div>
+			<div class="field"><label asp-for="B_Name" class="form-label">Branch name</label><input asp-for="B_Name" class="form-control" maxlength="10" placeholder="e.g. Downtown" /><span asp-validation-for="B_Name" class="text-danger"></span></div>
+			<div class="field"><label asp-for="Address" class="form-label">Address</label><input asp-for="Address" class="form-control" maxlength="50" placeholder="Street, city" /><span asp-validation-for="Address" class="text-danger"></span></div>
+			<div class="field"><label asp-for="Phone" class="form-label">Phone</label><input asp-for="Phone" class="form-control" type="tel" maxlength="20" placeholder="Phone number" /><span asp-validation-for="Phone" class="text-danger"></span></div>
+			<div class="field"><label asp-for="Email" class="form-label">Email</label><input asp-for="Email" class="form-control" type="email" maxlength="50" placeholder="branch@example.com" /><span asp-validation-for="Email" class="text-danger"></span></div>
+			<div class="field"><label asp-for="Manager_Id" class="form-label">Manager</label><select asp-for="Manager_Id" asp-items="ViewBag.Managers" class="form-select" required><option value="">Select a manager</option></select><span asp-validation-for="Manager_Id" class="text-danger"></span></div>
+		</div>
+		<div class="form-actions"><a asp-action="Index" class="btn btn-outline">Cancel</a><button type="submit" class="btn btn-primary">Create branch</button></div>
+	</form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

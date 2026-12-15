@@ -1,0 +1,3 @@
+@{ ViewData["Title"] = "Purchase total"; }
+<div class="page-header"><div><span class="eyebrow">Purchases</span><h1>Purchase total</h1><p>Calculated total for purchase #@ViewBag.PurchaseId.</p></div><a asp-action="GetAllPurchases" class="btn btn-outline">Back to purchases</a></div>
+<section class="panel detail-panel"><div class="panel-header"><h2>Total amount</h2></div><div class="p-4"><strong class="display-6">@ViewBag.Total</strong></div></section>

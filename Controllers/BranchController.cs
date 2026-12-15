@@ -1,128 +1,211 @@
 using Microsoft.AspNetCore.Mvc;
-using project.Models;
-using Microsoft.EntityFrameworkCore.SqlServer;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 using project.Data;
+using project.Models;
 using project.Services.Interface;
-using project.Services.Implementation;
-using System;
-using System.Collections.Generic;
+
 namespace project.Controllers;
 
 public class BranchController : Controller
 {
-    private readonly PosDbContext db;
-    private readonly IBranchServices _branchServices ;
-    public BranchController(PosDbContext db)
+    private readonly IBranchServices _branchServices;
+    private readonly PosDbContext _db;
+
+    public BranchController(IBranchServices branchServices, PosDbContext db)
     {
-    
-        this.db = db;
+        _branchServices = branchServices;
+        _db = db;
     }
 
-    public IActionResult addBranch(Branch b )
+    private void PopulateManagers(int? selectedManagerId = null)
+    {
+        var managers = _db.Users
+            .OrderBy(user => user.F_Name)
+            .ThenBy(user => user.L_Name)
+            .Select(user => new { user.User_Id, Name = user.F_Name + " " + user.L_Name })
+            .ToList();
+        ViewBag.Managers = new SelectList(managers, "User_Id", "Name", selectedManagerId);
+    }
+
+    [HttpGet]
+    public IActionResult Index()
+    {
+        return View(_db.Branches.Include(branch => branch.Manager).ToList());
+    }
+
+    [HttpGet]
+    public IActionResult Create()
+    {
+        PopulateManagers();
+        return View();
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Create(Branch branch)
     {
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            PopulateManagers(branch.Manager_Id);
+            return View(branch);
         }
 
         try
         {
-            _branchServices.addBranch(b);
-            return Ok(new { message = "Branch created successfully.", data = b });
+            _branchServices.addBranch(branch);
+            TempData["SuccessMessage"] = "Branch created successfully.";
+            return RedirectToAction(nameof(Index));
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            ModelState.AddModelError(string.Empty, ex.Message);
+            PopulateManagers(branch.Manager_Id);
+            return View(branch);
         }
-        
-        
     }
-    
-    public IActionResult deleteBranch(int id)
-    {
-        _branchServices.deleteBranch(id);
-        return Ok (new { message = "Branch deleted successfully." });
-    }
-    
 
-    public IActionResult updateBranch(int id , Branch b)
+    [HttpGet]
+    public IActionResult Edit(int id)
     {
+        try
+        {
+            var branch = _branchServices.searchBranch(id);
+            PopulateManagers(branch.Manager_Id);
+            return View(branch);
+        }
+        catch (Exception ex)
+        {
+            TempData["ErrorMessage"] = ex.Message;
+            return RedirectToAction(nameof(Index));
+        }
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Edit(int id, Branch branch)
+    {
+        if (id != branch.B_Id)
+        {
+            ModelState.AddModelError(string.Empty, "The requested branch does not match the submitted branch.");
+            branch.B_Id = id;
+            PopulateManagers(branch.Manager_Id);
+            return View(branch);
+        }
+
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            PopulateManagers(branch.Manager_Id);
+            return View(branch);
         }
 
         try
         {
-            _branchServices.updateBranch(id, b);
-            return Ok(new { message = "Branch updated successfully.", data = b });
+            _branchServices.updateBranch(id, branch);
+            TempData["SuccessMessage"] = "Branch updated successfully.";
+            return RedirectToAction(nameof(Index));
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            ModelState.AddModelError(string.Empty, ex.Message);
+            PopulateManagers(branch.Manager_Id);
+            return View(branch);
         }
     }
-    
 
-    public IActionResult searchBranch(int id)
+    [HttpGet]
+    public IActionResult Details(int id)
     {
-        var b_ =_branchServices.searchBranch(id);
-        return Ok (b_);
+        try
+        {
+            var branch = _db.Branches.Include(item => item.Manager).FirstOrDefault(item => item.B_Id == id);
+            if (branch == null)
+            {
+                throw new InvalidOperationException("Branch not found.");
+            }
+            return View(branch);
+        }
+        catch (Exception ex)
+        {
+            TempData["ErrorMessage"] = ex.Message;
+            return RedirectToAction(nameof(Index));
+        }
     }
 
-    public IActionResult viewAllBranchs ()
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Delete(int id)
     {
-        var branches = _branchServices.viewAllBranchs();
-        return Ok(branches);
+        try
+        {
+            _branchServices.deleteBranch(id);
+            TempData["SuccessMessage"] = "Branch deleted successfully.";
+        }
+        catch (Exception ex)
+        {
+            TempData["ErrorMessage"] = ex.Message;
+        }
+
+        return RedirectToAction(nameof(Index));
     }
-    public IActionResult AssignManagerToBranch(int branchId, int managerId)
+
+    [HttpGet]
+    public IActionResult AssignManager(int branchId)
     {
         try
         {
             var branch = _branchServices.searchBranch(branchId);
-            if (branch == null)
-            {
-                return NotFound(new { message = "Branch not found." });
-            }
-
-            var manager = db.Users.Find(managerId);
-            if (manager == null)
-            {
-                return NotFound(new { message = "Manager not found." });
-            }
-
-            branch.Manager_Id = managerId;
-            db.SaveChanges();
-
-            return Ok(new { message = "Manager assigned to branch successfully.", data = branch });
+            PopulateManagers(branch.Manager_Id);
+            return View(branch);
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            TempData["ErrorMessage"] = ex.Message;
+            return RedirectToAction(nameof(Index));
         }
     }
-    public IActionResult GetBranchManager(int branchId)
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult AssignManager(int branchId, int managerId)
     {
         try
         {
-            var branch = _branchServices.searchBranch(branchId);
-            if (branch == null)
-            {
-                return NotFound(new { message = "Branch not found." });
-            }
-
-            var manager = db.Users.Find(branch.Manager_Id);
-            if (manager == null)
-            {
-                return NotFound(new { message = "Manager not found for this branch." });
-            }
-
-            return Ok(manager);
+            _branchServices.AssignManagerToBranch(branchId, managerId);
+            TempData["SuccessMessage"] = "Branch manager assigned successfully.";
+            return RedirectToAction(nameof(Index));
         }
         catch (Exception ex)
         {
-            return BadRequest(new { error = ex.Message });
+            ModelState.AddModelError(string.Empty, ex.Message);
+            Branch branch;
+            try
+            {
+                branch = _branchServices.searchBranch(branchId);
+            }
+            catch (Exception lookupException)
+            {
+                TempData["ErrorMessage"] = lookupException.Message;
+                return RedirectToAction(nameof(Index));
+            }
+
+            PopulateManagers(branch.Manager_Id);
+            return View(branch);
         }
     }
 
+    [HttpGet]
+    public IActionResult Manager(int branchId)
+    {
+        try
+        {
+            ViewBag.Branch = _branchServices.searchBranch(branchId);
+            return View(_branchServices.GetBranchManager(branchId));
+        }
+        catch (Exception ex)
+        {
+            TempData["ErrorMessage"] = ex.Message;
+            return RedirectToAction(nameof(Index));
+        }
+    }
 }

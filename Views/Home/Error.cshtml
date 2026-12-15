@@ -1,0 +1,4 @@
+@model project.Models.ErrorViewModel
+@{ ViewData["Title"] = "Something went wrong"; }
+<div class="page-header"><div><span class="eyebrow">System</span><h1>Something went wrong</h1><p>The request could not be completed. Please return to the dashboard or try again.</p></div><a asp-controller="Home" asp-action="Index" class="btn btn-primary">Back to dashboard</a></div>
+@if (Model.ShowRequestId) { <section class="panel detail-panel"><div class="panel-header"><h2>Support details</h2></div><p class="p-4 mb-0">Request ID: <code>@Model.RequestId</code></p></section> }

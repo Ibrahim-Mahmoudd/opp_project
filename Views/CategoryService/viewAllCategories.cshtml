@@ -1,0 +1,9 @@
+@model IEnumerable<project.Models.Category>
+@{ ViewData["Title"] = "Categories"; }
+<div class="page-header"><div><span class="eyebrow">Catalog</span><h1>Categories</h1><p>Organize and maintain the product catalog.</p></div><a asp-action="CreateCategory" class="btn btn-primary">Add category</a></div>
+@if (TempData["SuccessMessage"] is string success) { <div class="alert alert-success">@success</div> }
+@if (TempData["ErrorMessage"] is string error) { <div class="alert alert-danger">@error</div> }
+<div class="panel table-panel"><div class="table-toolbar"><div><strong>All categories</strong><span>@(Model?.Count() ?? 0) records</span></div></div><div class="table-responsive"><table class="table align-middle"><thead><tr><th>ID</th><th>Name</th><th>Description</th><th class="text-end">Actions</th></tr></thead><tbody>
+@if (Model != null && Model.Any()) { foreach (var item in Model) { <tr><td>@item.C_Id</td><td><strong>@item.C_Name</strong></td><td>@item.Description</td><td class="text-end"><div class="action-buttons"><a asp-action="searchCategory" asp-route-id="@item.C_Id">View / edit</a><a asp-action="GetProductsByCategory" asp-route-categoryId="@item.C_Id">Products</a><form asp-action="deleteCategory" asp-route-id="@item.C_Id" method="post" class="d-inline" onsubmit="return confirm('Delete this category? Products in use may prevent deletion.');"><button type="submit" class="btn btn-sm btn-outline-danger">Delete</button></form></div></td></tr> } }
+else { <tr><td colspan="4"><div class="empty-state"><strong>No categories yet</strong><span>Create your first product category.</span><a asp-action="CreateCategory" class="btn btn-primary">Add category</a></div></td></tr> }
+</tbody></table></div></div>

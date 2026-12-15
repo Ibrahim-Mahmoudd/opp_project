@@ -15,7 +15,6 @@ public partial class Program
         options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
         // Add services to the container.
         builder.Services.AddControllersWithViews();
-        builder.Services.AddDbContext<PosDbContext>();
         builder.Services.AddScoped<IUserService, UserService>();
         builder.Services.AddScoped<IProductService, ProductService>();
         builder.Services.AddScoped<ICategoryService, CategoryService>();
@@ -27,9 +26,7 @@ public partial class Program
         builder.Services.AddScoped<IStockTransferService, StockTransferService>();
         builder.Services.AddScoped<ISalesService, SalesService>();
         builder.Services.AddScoped<IPurchaseServices, PurchaseServices>();
-
-
-
+        builder.Services.AddScoped<IRoleService, RoleService>();
 
         var app = builder.Build();
 

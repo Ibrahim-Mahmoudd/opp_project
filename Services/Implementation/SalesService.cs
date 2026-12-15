@@ -1,7 +1,7 @@
 using project.Models;
 using project.Data;
 using project.Services.Interface;
-using Microsoft.EntityFrameworkCore.SqlServer;
+using Microsoft.EntityFrameworkCore;
 
 
 namespace project.Services.Implementation;
@@ -20,9 +20,15 @@ public class SalesService : ISalesService
     }
     public void AddSaleItem(Sale_Detail s)
     {
+        if (!int.TryParse(s.Quantity, out var quantity) || quantity <= 0)
+        {
+            throw new ArgumentException("Quantity must be a positive whole number.");
+        }
+
+        s.Line_Total = (s.Unit_Price * quantity) - s.Discount + s.Tax_Amount;
         _context.Sale_Details.Add(s);
         _context.SaveChanges();
-
+        calculateTotal(s.S_Id);
     }
     public void RemoveSaleItem (int id)
     {
@@ -71,15 +77,15 @@ public class SalesService : ISalesService
     }
     public Sale GetSaleById(int saleId)
     {
-        var sale = _context.Sales.Find(saleId);
+        var sale = _context.Sales
+            .Include(item => item.Sale_Details)
+            .ThenInclude(item => item.P_IdNavigation)
+            .FirstOrDefault(item => item.S_Id == saleId);
         if (sale != null)
         {
             return sale;
         }
-        else
-        {
-            throw new Exception("Sale not found.");
-        }
+        throw new Exception("Sale not found.");
     }
     public List<Sale> GetAllSales()
     {

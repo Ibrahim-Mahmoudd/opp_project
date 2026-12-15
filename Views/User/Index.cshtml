@@ -1,0 +1,21 @@
+@model IEnumerable<project.Models.User>
+@{ ViewData["Title"] = "Users"; }
+<div class="page-header">
+	<div><span class="eyebrow">People</span><h1>Users</h1><p>Manage account holders and assigned locations.</p></div>
+	<a asp-action="Create" class="btn btn-primary"><span>+</span> Add user</a>
+</div>
+@if (TempData["SuccessMessage"] is string success) { <div class="alert alert-success">@success</div> }
+@if (TempData["ErrorMessage"] is string error) { <div class="alert alert-danger">@error</div> }
+<div class="panel table-panel">
+	<div class="table-toolbar"><div><strong>All users</strong><span>@(Model?.Count() ?? 0) records</span></div></div>
+	<div class="table-responsive"><table class="table align-middle">
+		<thead><tr><th>User</th><th>Phone</th><th>Email</th><th>Role</th><th>Branch</th><th class="text-end">Actions</th></tr></thead>
+		<tbody>
+		@if (Model != null) { foreach (var item in Model) { <tr>
+			<td><div class="user-cell"><span class="table-avatar">@item.F_Name.Substring(0, 1)@item.L_Name.Substring(0, 1)</span><div><strong>@item.F_Name @item.L_Name</strong><small>#@item.User_Id</small></div></div></td>
+			<td>@item.Phone</td><td>@item.Email</td><td><span class="status-badge">@(((Dictionary<int, string>)ViewBag.RoleNames).GetValueOrDefault(item.R_Id, $"Role #{item.R_Id}"))</span></td><td>@(((Dictionary<int, string>)ViewBag.BranchNames).GetValueOrDefault(item.B_Id, $"Branch #{item.B_Id}"))</td>
+			<td class="text-end"><div class="action-buttons"><a asp-action="Details" asp-route-id="@item.User_Id">View</a><a asp-action="Edit" asp-route-id="@item.User_Id">Edit</a><form asp-action="Delete" asp-route-id="@item.User_Id" method="post" class="d-inline" onsubmit="return confirm('Delete this user?');"><button type="submit" class="btn btn-sm btn-outline-danger">Delete</button></form></div></td>
+		</tr> } }
+		</tbody>
+	</table></div>
+</div>
