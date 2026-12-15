@@ -33,7 +33,7 @@ public class PurchaseServices : IPurchaseServices
     {
         if (detail.Quantity <= 0m)
         {
-            throw new ArgumentException("Quantity must be a positive whole number.");
+            throw new ArgumentException("Quantity must be greater than zero.");
         }
 
         var purchase = db.Purchases.Find(detail.Purchase_P_Id);
@@ -121,6 +121,11 @@ public class PurchaseServices : IPurchaseServices
         if (purchase == null)
         {
             throw new Exception("Purchase not found.");
+        }
+
+        if (purchase.B_Id == null)
+        {
+            throw new InvalidOperationException("A branch must be selected before completing the purchase.");
         }
 
         if (purchase.Status == "Completed")
