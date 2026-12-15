@@ -54,14 +54,27 @@ public partial class InventoryQuantityFoundation : Migration
             unique: true);
 
         migrationBuilder.AddCheckConstraint(
-            name: "CK_Inventory_Quantity_NonNegative",
-            table: "Inventory",
-            sql: "[Quantity] >= 0");
+            name: "CK_Inventory_Quantity_NonNegative", table: "Inventory", sql: "[Quantity] >= 0");
+        migrationBuilder.AddCheckConstraint(
+            name: "CK_Inv_Trans_Quantity_Positive", table: "Inv_Trans", sql: "[Quantity] > 0");
+        migrationBuilder.AddCheckConstraint(
+            name: "CK_Inv_Trans_Current_Balance_NonNegative", table: "Inv_Trans", sql: "[Current_Balance] >= 0");
+        migrationBuilder.AddCheckConstraint(
+            name: "CK_Purchase_Details_Quantity_Positive", table: "Purchase_Details", sql: "[Quantity] > 0");
+        migrationBuilder.AddCheckConstraint(
+            name: "CK_Sale_Details_Quantity_Positive", table: "Sale_Details", sql: "[Quantity] > 0");
+        migrationBuilder.AddCheckConstraint(
+            name: "CK_Trans_Detail_Quantity_Positive", table: "Trans_Detail", sql: "[Quantity] > 0");
     }
 
     protected override void Down(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.DropCheckConstraint(name: "CK_Inventory_Quantity_NonNegative", table: "Inventory");
+        migrationBuilder.DropCheckConstraint(name: "CK_Inv_Trans_Quantity_Positive", table: "Inv_Trans");
+        migrationBuilder.DropCheckConstraint(name: "CK_Inv_Trans_Current_Balance_NonNegative", table: "Inv_Trans");
+        migrationBuilder.DropCheckConstraint(name: "CK_Purchase_Details_Quantity_Positive", table: "Purchase_Details");
+        migrationBuilder.DropCheckConstraint(name: "CK_Sale_Details_Quantity_Positive", table: "Sale_Details");
+        migrationBuilder.DropCheckConstraint(name: "CK_Trans_Detail_Quantity_Positive", table: "Trans_Detail");
         migrationBuilder.DropIndex(name: "UX_Inventory_B_Id_P_Id", table: "Inventory");
 
         migrationBuilder.AlterColumn<string>(
