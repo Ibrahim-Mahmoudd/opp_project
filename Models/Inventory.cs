@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace project.Models;
@@ -9,7 +10,8 @@ public partial class Inventory
 {
     public int Inv_Id { get; set; }
 
-    public string Quantity { get; set; } = null!;
+    [Range(typeof(decimal), "0", "999999999999999.999")]
+    public decimal Quantity { get; set; }
 
     public int Last_Update { get; set; }
 
