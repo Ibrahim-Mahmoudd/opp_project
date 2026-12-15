@@ -20,12 +20,12 @@ public class SalesService : ISalesService
     }
     public void AddSaleItem(Sale_Detail s)
     {
-        if (!int.TryParse(s.Quantity, out var quantity) || quantity <= 0)
+        if (s.Quantity <= 0m)
         {
             throw new ArgumentException("Quantity must be a positive whole number.");
         }
 
-        s.Line_Total = (s.Unit_Price * quantity) - s.Discount + s.Tax_Amount;
+        s.Line_Total = checked((int)Math.Round((s.Unit_Price * s.Quantity) - s.Discount + s.Tax_Amount, MidpointRounding.AwayFromZero));
         _context.Sale_Details.Add(s);
         _context.SaveChanges();
         calculateTotal(s.S_Id);
@@ -44,7 +44,7 @@ public class SalesService : ISalesService
         var saleDetail = _context.Sale_Details.Find(saleDetailId);
         if (saleDetail != null)
         {
-            saleDetail.Line_Total = (saleDetail.Unit_Price * int.Parse(saleDetail.Quantity)) - saleDetail.Discount + saleDetail.Tax_Amount;
+            saleDetail.Line_Total = checked((int)Math.Round((saleDetail.Unit_Price * saleDetail.Quantity) - saleDetail.Discount + saleDetail.Tax_Amount, MidpointRounding.AwayFromZero));
             _context.SaveChanges();
         }
     }
