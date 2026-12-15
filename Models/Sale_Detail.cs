@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace project.Models;
@@ -8,7 +9,8 @@ public partial class Sale_Detail
 {
     public int SD_Id { get; set; }
 
-    public string Quantity { get; set; } = null!;
+    [Range(typeof(decimal), "0.001", "999999999999999.999")]
+    public decimal Quantity { get; set; }
 
     public int Unit_Price { get; set; }
 
