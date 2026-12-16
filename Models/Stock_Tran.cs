@@ -10,6 +10,7 @@ public partial class Stock_Tran
 
     public DateOnly Trans_Date { get; set; }
 
+    [ValidateNever]
     public string Status { get; set; } = null!;
 
     public int From_B_Id { get; set; }

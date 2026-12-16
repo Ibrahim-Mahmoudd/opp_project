@@ -4,10 +4,9 @@
 <div class="form-layout"><div class="panel form-panel"><form asp-action="addCustomer" method="post">
 	<div asp-validation-summary="All" class="alert alert-danger"></div>
 	<div class="form-grid">
-		<div class="field"><label asp-for="C_Id" class="form-label">Customer ID</label><input asp-for="C_Id" class="form-control" type="number" min="1" /><span asp-validation-for="C_Id" class="text-danger"></span></div>
 		<div class="field"><label asp-for="Name" class="form-label">Name</label><input asp-for="Name" class="form-control" maxlength="50" /><span asp-validation-for="Name" class="text-danger"></span></div>
 		<div class="field"><label asp-for="Address" class="form-label">Address</label><input asp-for="Address" class="form-control" maxlength="50" /><span asp-validation-for="Address" class="text-danger"></span></div>
-		<div class="field"><label asp-for="Phone" class="form-label">Phone</label><input asp-for="Phone" class="form-control" type="tel" /><span asp-validation-for="Phone" class="text-danger"></span></div>
+		<div class="field"><label asp-for="Phone" class="form-label">Phone</label><input asp-for="Phone" class="form-control" type="tel" maxlength="20" /><span asp-validation-for="Phone" class="text-danger"></span></div>
 				<div class="field"><label asp-for="B_Id" class="form-label">Branch</label><select asp-for="B_Id" asp-items="ViewBag.Branches" class="form-select" required><option value="">Select a branch</option></select><span asp-validation-for="B_Id" class="text-danger"></span></div>
 	</div>
 	<div class="form-actions"><a asp-action="viewAllCustomers" class="btn btn-outline">Cancel</a><button type="submit" class="btn btn-primary">Create customer</button></div>

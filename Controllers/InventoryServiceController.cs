@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using project.Models;
 using project.Services.Interface;
 using project.Data;
@@ -17,15 +18,25 @@ public class InventoryServiceController  :Controller
 
     // GET: /InventoryService/GetAllInventoryItems
     [HttpGet]
-    public IActionResult GetAllInventoryItems()
+    public IActionResult GetAllInventoryItems(int? productId, int? branchId)
     {
+        ViewBag.FilterProducts = new SelectList(
+            db.Products.OrderBy(product => product.P_Name),
+            "P_Id",
+            "P_Name",
+            productId);
+        ViewBag.FilterBranches = new SelectList(
+            db.Branches.OrderBy(branch => branch.B_Name),
+            "B_Id",
+            "B_Name",
+            branchId);
         if (!ModelState.IsValid)
         {
             return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
         }
         try
         {
-            var inventoryItems = _inventoryService.GetAllInventoryItems();
+            var inventoryItems = _inventoryService.GetAllInventoryItems(productId, branchId);
             return View(inventoryItems);
         }
         catch (Exception ex)

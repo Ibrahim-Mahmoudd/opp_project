@@ -55,7 +55,6 @@
         <table class="table align-middle">
             <thead>
                 <tr>
-                    <th>ID</th>
                     <th>Product</th>
                     <th>Quantity</th>
                     <th>Unit price</th>
@@ -71,7 +70,6 @@
                     foreach (var line in Model.Sale_Details)
                     {
                         <tr>
-                            <td>@line.SD_Id</td>
                             <td>@(line.P_IdNavigation?.P_Name ?? $"Product #{line.P_Id}")</td>
                             <td>@line.Quantity</td>
                             <td>@line.Unit_Price</td>
@@ -91,7 +89,7 @@
                 }
                 else
                 {
-                    <tr><td colspan="8">No items have been added to this sale.</td></tr>
+                    <tr><td colspan="7">No items have been added to this sale.</td></tr>
                 }
             </tbody>
         </table>
@@ -106,18 +104,12 @@
             <input type="hidden" name="S_Id" value="@Model.S_Id" />
             <div class="form-grid">
                 <div class="field">
-                    <label class="form-label" for="SD_Id">Item ID</label>
-                    <input id="SD_Id" name="SD_Id" class="form-control" type="number" min="1" required />
-                </div>
-
-                <div class="field">
                     <label class="form-label" for="P_Id">Product</label>
                     <select id="P_Id" name="P_Id" class="form-select" required>
                         <option value="" data-price="0">Select product</option>
                         @foreach (var product in (IEnumerable<project.Models.Product>)ViewBag.Products)
                         {
-                            <!-- تأكد إن اسم عمود السعر في Product هو Price -->
-                            <option value="@product.P_Id" data-price="@product.Cost_Price">@product.P_Name (#@product.P_Id)</option>
+                            <option value="@product.P_Id" data-selling-price="@product.Selling_Price" data-tax-rate="@product.Tax_Rate">@product.P_Name (#@product.P_Id)</option>
                         }
                     </select>
                 </div>
@@ -129,17 +121,17 @@
 
                 <div class="field">
                     <label class="form-label" for="Unit_Price">Unit price</label>
-                    <input id="Unit_Price" name="Unit_Price" class="form-control bg-light" type="number" min="0" step="0.01" readonly required />
+                    <input id="Unit_Price" name="Unit_Price" class="form-control bg-light" type="number" min="0" step="1" readonly required />
                 </div>
 
                 <div class="field">
                     <label class="form-label" for="Discount">Discount</label>
-                    <input id="Discount" name="Discount" class="form-control" type="number" min="0" step="0.01" value="0" />
+                    <input id="Discount" name="Discount" class="form-control" type="number" value="0" readonly />
                 </div>
 
                 <div class="field">
                     <label class="form-label" for="Tax_Amount">Tax</label>
-                    <input id="Tax_Amount" name="Tax_Amount" class="form-control" type="number" min="0" step="0.01" value="0" />
+                    <input id="Tax_Amount" name="Tax_Amount" class="form-control" type="number" value="0" readonly />
                 </div>
 
                 <div class="field">

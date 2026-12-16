@@ -2,9 +2,8 @@
 @{ ViewData["Title"] = "Add supplier"; }
 <div class="page-header"><div><span class="eyebrow">Partners</span><h1>Add supplier</h1><p>Add supplier contact and tax information.</p></div></div>
 <div class="form-layout"><div class="panel form-panel"><form asp-action="AddSupplier" method="post"><div asp-validation-summary="All" class="alert alert-danger"></div><div class="form-grid">
-<div class="field"><label asp-for="S_Id" class="form-label">Supplier ID</label><input asp-for="S_Id" type="number" min="1" class="form-control" /><span asp-validation-for="S_Id" class="text-danger"></span></div>
 <div class="field"><label asp-for="S_Name" class="form-label">Supplier name</label><input asp-for="S_Name" class="form-control" /><span asp-validation-for="S_Name" class="text-danger"></span></div>
-<div class="field"><label asp-for="Phone" class="form-label">Phone</label><input asp-for="Phone" type="tel" class="form-control" /></div>
+<div class="field"><label asp-for="Phone" class="form-label">Phone</label><input asp-for="Phone" type="tel" maxlength="20" class="form-control" /><span asp-validation-for="Phone" class="text-danger"></span></div>
 <div class="field"><label asp-for="Address" class="form-label">Address</label><input asp-for="Address" class="form-control" /></div>
 <div class="field"><label asp-for="Email" class="form-label">Email</label><input asp-for="Email" type="email" class="form-control" /></div>
 <div class="field"><label asp-for="Tax_No" class="form-label">Tax number</label><input asp-for="Tax_No" type="number" class="form-control" /></div>

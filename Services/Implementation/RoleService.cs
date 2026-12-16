@@ -14,29 +14,26 @@ public class RoleService : IRoleService
     }
     public void addRole(Role r)
     {
+        r.R_Id = 0;
         db.Roles.Add(r);
         db.SaveChanges();
     }
     public void deleteRole(int id)
     {
-        var role = db.Roles.Find(id);
-        if (role != null)
-        {
-            db.Roles.Remove(role);
-            db.SaveChanges();
-        }
+        var role = db.Roles.Find(id)
+            ?? throw new InvalidOperationException("Role not found.");
+        db.Roles.Remove(role);
+        db.SaveChanges();
     }
     public void updateRole(int id, Role r)
     {
-        var role = db.Roles.Find(id);
-        if (role != null)
-        {
-            role.R_Name = r.R_Name;
-            role.Description = r.Description;
-            db.SaveChanges();
-        }
+        var role = db.Roles.Find(id)
+            ?? throw new InvalidOperationException("Role not found.");
+        role.R_Name = r.R_Name;
+        role.Description = r.Description;
+        db.SaveChanges();
     }
-    public Role searchRole(int id)
+    public Role? searchRole(int id)
     {
         return db.Roles.Find(id);
     }
@@ -46,6 +43,10 @@ public class RoleService : IRoleService
     }
     public List<User> GetUsersByRole(int roleId)
     {
+        if (!db.Roles.Any(role => role.R_Id == roleId))
+        {
+            throw new InvalidOperationException("Role not found.");
+        }
         return db.Users.Where(u => u.R_Id == roleId).ToList();
     }
 }

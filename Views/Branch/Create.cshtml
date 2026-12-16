@@ -5,7 +5,6 @@
 	<form asp-action="Create" method="post">
 		<div asp-validation-summary="All" class="alert alert-danger"></div>
 		<div class="form-grid">
-			<div class="field"><label asp-for="B_Id" class="form-label">Branch ID</label><input asp-for="B_Id" class="form-control" type="number" min="1" placeholder="Unique branch ID" /><span asp-validation-for="B_Id" class="text-danger"></span></div>
 			<div class="field"><label asp-for="B_Name" class="form-label">Branch name</label><input asp-for="B_Name" class="form-control" maxlength="10" placeholder="e.g. Downtown" /><span asp-validation-for="B_Name" class="text-danger"></span></div>
 			<div class="field"><label asp-for="Address" class="form-label">Address</label><input asp-for="Address" class="form-control" maxlength="50" placeholder="Street, city" /><span asp-validation-for="Address" class="text-danger"></span></div>
 			<div class="field"><label asp-for="Phone" class="form-label">Phone</label><input asp-for="Phone" class="form-control" type="tel" maxlength="20" placeholder="Phone number" /><span asp-validation-for="Phone" class="text-danger"></span></div>

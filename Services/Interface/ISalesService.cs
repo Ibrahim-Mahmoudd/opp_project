@@ -7,7 +7,7 @@ public interface ISalesService
 {
         void createsales(Sale s);
         void AddSaleItem(Sale_Detail s);
-        void RemoveSaleItem (int id);
+        void RemoveSaleItem(int id, int saleId);
         void CalculateLineItemTotal(int saleDetailId);
         void calculateTotal(int saleId);
         void cancelSale(int saleId);

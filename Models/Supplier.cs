@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace project.Models;
 
@@ -9,7 +10,8 @@ public partial class Supplier
 
     public string S_Name { get; set; } = null!;
 
-    public int Phone { get; set; }
+    [Required, StringLength(20)]
+    public string Phone { get; set; } = null!;
 
     public string Address { get; set; } = null!;
 

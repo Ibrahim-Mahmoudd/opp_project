@@ -85,6 +85,11 @@ public class RoleServiceController : Controller
     public IActionResult searchRole(int id)
     {
         var role = _roleService.searchRole(id);
+        if (role == null)
+        {
+            return NotFound();
+        }
+
         return View("SearchRole", role);
     }
     public IActionResult GetAllRoles()
@@ -94,6 +99,10 @@ public class RoleServiceController : Controller
     }   
     public IActionResult GetUsersByRole(int roleId)
     {
+        if (_roleService.searchRole(roleId) == null)
+        {
+            return NotFound();
+        }
         var users = _roleService.GetUsersByRole(roleId);
         ViewBag.RoleName = db.Roles.Where(role => role.R_Id == roleId).Select(role => role.R_Name).FirstOrDefault() ?? $"Role #{roleId}";
         ViewBag.BranchNames = db.Branches.ToDictionary(branch => branch.B_Id, branch => branch.B_Name);

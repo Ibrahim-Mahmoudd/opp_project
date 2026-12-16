@@ -1,13 +1,92 @@
 @model project.Models.Purchase
-@{ ViewData["Title"] = "Create purchase"; }
-<div class="page-header"><div><span class="eyebrow">Purchases</span><h1>Create purchase</h1><p>Record an incoming supplier purchase.</p></div></div>
-<div class="form-layout"><div class="panel form-panel"><form asp-action="CreatePurchase" method="post"><div asp-validation-summary="All" class="alert alert-danger"></div><div class="form-grid">
-<div class="field"><label asp-for="P_Id" class="form-label">Purchase ID</label><input asp-for="P_Id" type="number" min="1" class="form-control" required /><span asp-validation-for="P_Id" class="text-danger"></span></div>
-<div class="field"><label asp-for="P_Date" class="form-label">Date</label><input asp-for="P_Date" type="date" class="form-control" required /><span asp-validation-for="P_Date" class="text-danger"></span></div>
-<div class="field"><label asp-for="Status" class="form-label">Status</label><input asp-for="Status" class="form-control" placeholder="Pending" /></div>
-<div class="field"><label asp-for="Total_Amount" class="form-label">Total amount</label><input asp-for="Total_Amount" type="number" class="form-control" /></div>
-<div class="field"><label asp-for="Paid_Amount" class="form-label">Paid amount</label><input asp-for="Paid_Amount" type="number" class="form-control" /></div>
-<div class="field"><label asp-for="S_Id" class="form-label">Supplier</label><select asp-for="S_Id" asp-items="ViewBag.Suppliers" class="form-select" required><option value="">Select a supplier</option></select><span asp-validation-for="S_Id" class="text-danger"></span></div>
-<div class="field"><label asp-for="B_Id" class="form-label">Branch</label><select asp-for="B_Id" asp-items="ViewBag.Branches" class="form-select" required><option value="">Select a branch</option></select><span asp-validation-for="B_Id" class="text-danger"></span></div>
-</div><div class="form-actions"><a asp-action="GetAllPurchases" class="btn btn-outline">Cancel</a><button type="submit" class="btn btn-primary">Create purchase</button></div></form></div></div>
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+@{
+    ViewData["Title"] = "Create purchase";
+    var products = (IEnumerable<project.Models.Product>)ViewBag.Products;
+}
+
+<div class="page-header"><div><span class="eyebrow">Purchases</span><h1>Create purchase</h1><p>Record supplier items and their quantities in one step.</p></div></div>
+<div class="form-layout">
+    <div class="panel form-panel">
+        <form asp-action="CreatePurchase" method="post" id="createPurchaseForm">
+            <div asp-validation-summary="All" class="alert alert-danger"></div>
+            <input asp-for="Status" type="hidden" value="Open" />
+            <div class="form-grid">
+                <div class="field"><label asp-for="P_Date" class="form-label">Date</label><input asp-for="P_Date" type="date" class="form-control" required /><span asp-validation-for="P_Date" class="text-danger"></span></div>
+                <div class="field"><label asp-for="S_Id" class="form-label">Supplier</label><select asp-for="S_Id" asp-items="ViewBag.Suppliers" class="form-select" required><option value="">Select a supplier</option></select><span asp-validation-for="S_Id" class="text-danger"></span></div>
+                <div class="field"><label asp-for="B_Id" class="form-label">Branch</label><select asp-for="B_Id" asp-items="ViewBag.Branches" class="form-select" required><option value="">Select a branch</option></select><span asp-validation-for="B_Id" class="text-danger"></span></div>
+            </div>
+
+            <section class="mt-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 mb-0">Purchase items</h2>
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="addPurchaseItem">Add item</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead><tr><th>Product</th><th>Quantity</th><th>Unit cost</th><th>Discount</th><th>Tax</th><th>Line total</th><th></th></tr></thead>
+                        <tbody id="purchaseItems">
+                            @for (var index = 0; index < Model.Purchase_Details.Count; index++)
+                            {
+                                var detail = Model.Purchase_Details.ElementAt(index);
+                                <tr class="purchase-item-row">
+                                    <td>
+                                        <select name="Purchase_Details[@index].Product_P_Id" data-field="Product_P_Id" class="form-select" required>
+                                            <option value="">Select product</option>
+                                            @foreach (var product in products)
+                                            {
+                                                if (detail.Product_P_Id == product.P_Id)
+                                                {
+                                                    <option value="@product.P_Id" data-cost-price="@product.Cost_Price" data-tax-rate="@product.Tax_Rate" selected>@product.P_Name</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@product.P_Id" data-cost-price="@product.Cost_Price" data-tax-rate="@product.Tax_Rate">@product.P_Name</option>
+                                                }
+                                            }
+                                        </select>
+                                    </td>
+                                    <td><input name="Purchase_Details[@index].Quantity" data-field="Quantity" class="form-control" type="number" min="0.001" step="0.001" value="@(detail.Quantity > 0 ? detail.Quantity : 1)" required /></td>
+                                    <td><input name="Purchase_Details[@index].Cost_Price" data-field="Cost_Price" class="form-control" type="number" min="0" value="@detail.Cost_Price" required /></td>
+                                    <td><input name="Purchase_Details[@index].Discount" data-field="Discount" class="form-control" type="number" min="0" value="@detail.Discount" required /></td>
+                                    <td><input name="Purchase_Details[@index].Tax_Amount" data-field="Tax_Amount" class="form-control" type="number" min="0" value="@detail.Tax_Amount" required /></td>
+                                    <td><input name="Purchase_Details[@index].Line_Total" data-field="Line_Total" class="form-control" type="number" value="@detail.Line_Total" readonly /></td>
+                                    <td><button type="button" class="btn btn-outline-danger btn-sm" data-remove-purchase-item aria-label="Remove item">Remove</button></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="form-grid">
+                    <div class="field"><label class="form-label" for="purchaseTotal">Total amount</label><input id="purchaseTotal" class="form-control" type="text" value="0" readonly /></div>
+                    <div class="field"><label class="form-label">Paid amount</label><input class="form-control" type="text" value="0" readonly /></div>
+                </div>
+            </section>
+
+            <div class="form-actions"><a asp-action="GetAllPurchases" class="btn btn-outline">Cancel</a><button type="submit" class="btn btn-primary">Create purchase</button></div>
+        </form>
+    </div>
+</div>
+
+<template id="purchaseItemTemplate">
+    <tr class="purchase-item-row">
+        <td>
+            <select name="Purchase_Details[__index__].Product_P_Id" data-field="Product_P_Id" class="form-select" required>
+                <option value="">Select product</option>
+                @foreach (var product in products)
+                {
+                    <option value="@product.P_Id" data-cost-price="@product.Cost_Price" data-tax-rate="@product.Tax_Rate">@product.P_Name</option>
+                }
+            </select>
+        </td>
+        <td><input name="Purchase_Details[__index__].Quantity" data-field="Quantity" class="form-control" type="number" min="0.001" step="0.001" value="1" required /></td>
+        <td><input name="Purchase_Details[__index__].Cost_Price" data-field="Cost_Price" class="form-control" type="number" min="0" value="0" required /></td>
+        <td><input name="Purchase_Details[__index__].Discount" data-field="Discount" class="form-control" type="number" min="0" value="0" required /></td>
+        <td><input name="Purchase_Details[__index__].Tax_Amount" data-field="Tax_Amount" class="form-control" type="number" min="0" value="0" required /></td>
+        <td><input name="Purchase_Details[__index__].Line_Total" data-field="Line_Total" class="form-control" type="number" value="0" readonly /></td>
+        <td><button type="button" class="btn btn-outline-danger btn-sm" data-remove-purchase-item aria-label="Remove item">Remove</button></td>
+    </tr>
+</template>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

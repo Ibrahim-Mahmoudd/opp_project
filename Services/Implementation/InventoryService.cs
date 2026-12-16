@@ -13,12 +13,21 @@ public class InventoryService : IInventoryService
     {
         this.db = db;
     }
-    public List<Inventory> GetAllInventoryItems()
+    public List<Inventory> GetAllInventoryItems(int? productId = null, int? branchId = null)
     {
-        return db.Inventories
+        var inventoryItems = db.Inventories
             .Include(inventory => inventory.P_IdNavigation)
             .Include(inventory => inventory.B_IdNavigation)
-            .ToList();
+            .AsQueryable();
+        if (productId.HasValue)
+        {
+            inventoryItems = inventoryItems.Where(inventory => inventory.P_Id == productId.Value);
+        }
+        if (branchId.HasValue)
+        {
+            inventoryItems = inventoryItems.Where(inventory => inventory.B_Id == branchId.Value);
+        }
+        return inventoryItems.ToList();
     }
     public List<Inventory> GetInventoryByBranch(int branchId)
     {

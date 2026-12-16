@@ -11,30 +11,46 @@ public class PurchaseServiceController : Controller
 {
     private readonly IPurchaseServices purchaseServices;
     private readonly PosDbContext _db;
+    private readonly ILogger<PurchaseServiceController> _logger;
 
-    public PurchaseServiceController(IPurchaseServices purchaseServices, PosDbContext db)
+    public PurchaseServiceController(
+        IPurchaseServices purchaseServices,
+        PosDbContext db,
+        ILogger<PurchaseServiceController> logger)
     {
         this.purchaseServices = purchaseServices;
         _db = db;
+        _logger = logger;
     }
 
     private void PopulateSuppliers(int? selectedSupplierId = null, int? selectedBranchId = null)
     {
         ViewBag.Suppliers = new SelectList(_db.Suppliers.OrderBy(supplier => supplier.S_Name), "S_Id", "S_Name", selectedSupplierId);
         ViewBag.Branches = new SelectList(_db.Branches.OrderBy(branch => branch.B_Name), "B_Id", "B_Name", selectedBranchId);
+        ViewBag.Products = _db.Products.OrderBy(product => product.P_Name).ToList();
     }
 
     [HttpGet]
     public IActionResult CreatePurchase()
     {
         PopulateSuppliers();
-        return View(new Purchase { P_Date = DateOnly.FromDateTime(DateTime.Today), Status = "Open" });
+        return View(new Purchase
+        {
+            P_Date = DateOnly.FromDateTime(DateTime.Today),
+            Status = "Open",
+            Purchase_Details = new List<Purchase_Detail> { new() }
+        });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult CreatePurchase(Purchase purchase)
     {
+        RemoveEmptyPurchaseDetails(purchase);
+        if (purchase.Purchase_Details.Count == 0)
+        {
+            ModelState.AddModelError(nameof(purchase.Purchase_Details), "Add at least one valid product with a quantity greater than zero.");
+        }
         if (!purchase.B_Id.HasValue)
         {
             ModelState.AddModelError(nameof(purchase.B_Id), "Please select a branch.");
@@ -47,15 +63,41 @@ public class PurchaseServiceController : Controller
         try
         {
             purchaseServices.CreatePurchase(purchase);
-            TempData["SuccessMessage"] = "Purchase created successfully.";
-            return RedirectToAction(nameof(GetAllPurchases));
+            TempData["SuccessMessage"] = "Purchase and items created successfully.";
+            return RedirectToAction(nameof(GetPurchaseById), new { id = purchase.P_Id });
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex, "Failed to create a purchase.");
             ModelState.AddModelError(string.Empty, ex.Message);
             PopulateSuppliers(purchase.S_Id, purchase.B_Id);
             return View(purchase);
         }
+    }
+
+    private void RemoveEmptyPurchaseDetails(Purchase purchase)
+    {
+        var submittedDetails = purchase.Purchase_Details?.ToList() ?? new List<Purchase_Detail>();
+        var validDetails = new List<Purchase_Detail>();
+        for (var index = 0; index < submittedDetails.Count; index++)
+        {
+            var detail = submittedDetails[index];
+            if (detail.Product_P_Id > 0 && detail.Quantity > 0m)
+            {
+                validDetails.Add(detail);
+                continue;
+            }
+
+            var prefix = $"Purchase_Details[{index}]";
+            foreach (var key in ModelState.Keys
+                         .Where(key => key.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                         .ToList())
+            {
+                ModelState.Remove(key);
+            }
+        }
+
+        purchase.Purchase_Details = validDetails;
     }
 
     [HttpPost("/PurchaseService/items")]
@@ -163,14 +205,33 @@ public class PurchaseServiceController : Controller
     }
 
     [HttpGet]
-    public IActionResult GetAllPurchases()
+    public IActionResult GetAllPurchases(int? supplierId, int? branchId)
     {
         try
         {
-            var purchases = _db.Purchases
+            ViewBag.FilterSuppliers = new SelectList(
+                _db.Suppliers.OrderBy(supplier => supplier.S_Name),
+                "S_Id",
+                "S_Name",
+                supplierId);
+            ViewBag.FilterBranches = new SelectList(
+                _db.Branches.OrderBy(branch => branch.B_Name),
+                "B_Id",
+                "B_Name",
+                branchId);
+            var query = _db.Purchases
                 .Include(purchase => purchase.S_IdNavigation)
                 .Include(purchase => purchase.B_IdNavigation)
-                .ToList();
+                .AsQueryable();
+            if (supplierId.HasValue)
+            {
+                query = query.Where(purchase => purchase.S_Id == supplierId.Value);
+            }
+            if (branchId.HasValue)
+            {
+                query = query.Where(purchase => purchase.B_Id == branchId.Value);
+            }
+            var purchases = query.OrderByDescending(purchase => purchase.P_Date).ToList();
             return View(purchases);
         }
         catch (Exception ex)

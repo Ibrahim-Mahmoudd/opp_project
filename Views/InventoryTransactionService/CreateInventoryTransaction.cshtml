@@ -1,4 +1,4 @@
-@model project.Models.Inv_Tran
+@model project.Models.InventoryTransactionInput
 @{
     ViewData["Title"] = "Record inventory transaction";
 }
@@ -31,15 +31,9 @@
 
         <div class="card-body p-4">
             <form asp-action="CreateInventoryTransaction" method="post">
-                <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3"></div>
+                <div asp-validation-summary="All" class="alert alert-danger rounded-3"></div>
 
                 <div class="row g-3">
-                    <div class="col-md-6 col-lg-4">
-                        <label asp-for="T_Id" class="form-label fw-medium">Transaction ID</label>
-                        <input asp-for="T_Id" class="form-control" type="number" min="1" />
-                        <span asp-validation-for="T_Id" class="text-danger small"></span>
-                    </div>
-
                     <div class="col-md-6 col-lg-4">
                         <label asp-for="Trans_Type" class="form-label fw-medium">Type</label>
                         <select asp-for="Trans_Type" class="form-select">
@@ -58,15 +52,10 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label asp-for="Quantity" class="form-label fw-medium">Quantity</label>
-                        <input asp-for="Quantity" class="form-control" type="number" />
+                        <label asp-for="Quantity" id="quantityLabel" class="form-label fw-medium">Quantity</label>
+                        <input asp-for="Quantity" id="Quantity" class="form-control" type="number" min="0.001" step="0.001" />
                         <span asp-validation-for="Quantity" class="text-danger small"></span>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label asp-for="Current_Balance" class="form-label fw-medium">Current balance</label>
-                        <input asp-for="Current_Balance" class="form-control" type="number" />
-                        <span asp-validation-for="Current_Balance" class="text-danger small"></span>
+                        <small id="quantityHelp" class="text-muted">Enter the amount to add or remove.</small>
                     </div>
 
                     <div class="col-md-6 col-lg-4">

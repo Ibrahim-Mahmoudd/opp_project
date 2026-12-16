@@ -4,7 +4,6 @@
 <div class="form-layout"><div class="panel form-panel"><form asp-action="addCategory" method="post">
 	<div asp-validation-summary="All" class="alert alert-danger"></div>
 	<div class="form-grid">
-		<div class="field"><label asp-for="C_Id" class="form-label">Category ID</label><input asp-for="C_Id" class="form-control" type="number" min="1" /><span asp-validation-for="C_Id" class="text-danger"></span></div>
 		<div class="field"><label asp-for="C_Name" class="form-label">Name</label><input asp-for="C_Name" class="form-control" maxlength="50" /><span asp-validation-for="C_Name" class="text-danger"></span></div>
 		<div class="field"><label asp-for="Description" class="form-label">Description</label><input asp-for="Description" class="form-control" maxlength="50" /><span asp-validation-for="Description" class="text-danger"></span></div>
 	</div>

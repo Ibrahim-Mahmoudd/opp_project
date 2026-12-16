@@ -16,6 +16,7 @@ public class CustomerService : ICustomerService
     }
     public void addCustomer(Customer c)
     {
+        c.C_Id = 0;
         db.Customers.Add(c);
         db.SaveChanges();
     }

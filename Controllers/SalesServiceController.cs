@@ -18,21 +18,69 @@ public class SalesServiceController : Controller
         _db = db;
     }
 
-    private void PopulateSaleOptions()
+    private void PopulateSaleOptions(int? branchId = null, int? selectedUserId = null, int? selectedCustomerId = null)
     {
-        ViewBag.Customers = new SelectList(_db.Customers.OrderBy(customer => customer.Name), "C_Id", "Name");
-        ViewBag.Branches = new SelectList(_db.Branches.OrderBy(branch => branch.B_Name), "B_Id", "B_Name");
-        ViewBag.Users = new SelectList(_db.Users.OrderBy(user => user.F_Name), "User_Id", "F_Name");
-        ViewBag.Products = _db.Products.OrderBy(product => product.P_Name).ToList();
-        
+        ViewBag.Customers = new SelectList(
+            _db.Customers.OrderBy(customer => customer.Name),
+            "C_Id",
+            "Name",
+            selectedCustomerId);
+        ViewBag.Branches = new SelectList(
+            _db.Branches.OrderBy(branch => branch.B_Name),
+            "B_Id",
+            "B_Name",
+            branchId);
 
+        var cashiers = from user in _db.Users
+                       join role in _db.Roles on user.R_Id equals role.R_Id
+                       where role.R_Name.ToUpper() == "CASHIER"
+                       select new
+                       {
+                           user.User_Id,
+                           user.B_Id,
+                           DisplayName = user.F_Name + " " + user.L_Name
+                       };
+        if (branchId.HasValue)
+        {
+            cashiers = cashiers.Where(user => user.B_Id == branchId.Value);
+        }
+        else
+        {
+            cashiers = cashiers.Where(_ => false);
+        }
+        ViewBag.Users = new SelectList(
+            cashiers.OrderBy(user => user.DisplayName).ToList(),
+            "User_Id",
+            "DisplayName",
+            selectedUserId);
+        ViewBag.Products = _db.Products.OrderBy(product => product.P_Name).ToList();
     }
 
     [HttpGet]
     public IActionResult CreateSales()
     {
         PopulateSaleOptions();
-        return View(new Sale { Sale_Date = DateOnly.FromDateTime(DateTime.Today), Status = "Open" });
+        return View(new Sale
+        {
+            Sale_Date = DateOnly.FromDateTime(DateTime.Today),
+            Status = "Open",
+            Sale_Details = new List<Sale_Detail> { new() }
+        });
+    }
+
+    [HttpGet]
+    public IActionResult GetCashiersByBranch(int branchId)
+    {
+        var cashiers = (from user in _db.Users
+                        join role in _db.Roles on user.R_Id equals role.R_Id
+                        where user.B_Id == branchId && role.R_Name.ToUpper() == "CASHIER"
+                        orderby user.F_Name, user.L_Name
+                        select new
+                        {
+                            userId = user.User_Id,
+                            displayName = user.F_Name + " " + user.L_Name
+                        }).ToList();
+        return Json(cashiers);
     }
 
     // POST: SalesService/CreateSales
@@ -40,9 +88,14 @@ public class SalesServiceController : Controller
     [ValidateAntiForgeryToken]
     public IActionResult CreateSales(Sale s)
     {
+        RemoveEmptySaleDetails(s);
+        if (s.Sale_Details.Count == 0)
+        {
+            ModelState.AddModelError(nameof(s.Sale_Details), "Add at least one valid product with a quantity greater than zero.");
+        }
         if (!ModelState.IsValid)
         {
-            PopulateSaleOptions();
+            PopulateSaleOptions(s.B_Id, s.User_Id, s.C_Id);
             return View(s);
         }
 
@@ -55,9 +108,34 @@ public class SalesServiceController : Controller
         catch (Exception ex)
         {
             ModelState.AddModelError(string.Empty, ex.Message);
-            PopulateSaleOptions();
+            PopulateSaleOptions(s.B_Id, s.User_Id, s.C_Id);
             return View(s);
         }
+    }
+
+    private void RemoveEmptySaleDetails(Sale sale)
+    {
+        var submittedDetails = sale.Sale_Details?.ToList() ?? new List<Sale_Detail>();
+        var validDetails = new List<Sale_Detail>();
+        for (var index = 0; index < submittedDetails.Count; index++)
+        {
+            var detail = submittedDetails[index];
+            if (detail.P_Id > 0 && detail.Quantity > 0m)
+            {
+                validDetails.Add(detail);
+                continue;
+            }
+
+            var prefix = $"Sale_Details[{index}]";
+            foreach (var key in ModelState.Keys
+                         .Where(key => key.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                         .ToList())
+            {
+                ModelState.Remove(key);
+            }
+        }
+
+        sale.Sale_Details = validDetails;
     }
 
     // POST: SalesService/AddSaleItem
@@ -91,8 +169,7 @@ public class SalesServiceController : Controller
     {
         try
         {
-            _salesService.RemoveSaleItem(id);
-            _salesService.calculateTotal(saleId);
+            _salesService.RemoveSaleItem(id, saleId);
             TempData["SuccessMessage"] = "Sale item removed.";
         }
         catch (Exception ex)
@@ -178,7 +255,6 @@ public class SalesServiceController : Controller
         {
             var products = _db.Products.OrderBy(product => product.P_Name).ToList();
             ViewBag.Products = products;
-            ViewBag.ProductPrices = products.ToDictionary(p => p.P_Id, p => p.Cost_Price);
             var sale = _salesService.GetSaleById(saleId);
             PopulateSaleOptions();
             return View("GetSaleById", sale);
@@ -191,11 +267,18 @@ public class SalesServiceController : Controller
 
     // GET: SalesService/GetAllSales
     [HttpGet]
-    public IActionResult GetAllSales()
+    public IActionResult GetAllSales(int? branchId)
     {
         try
         {
-            var sales = _salesService.GetAllSales();
+            ViewBag.Branches = new SelectList(
+                _db.Branches.OrderBy(branch => branch.B_Name),
+                "B_Id",
+                "B_Name",
+                branchId);
+            var sales = branchId.HasValue
+                ? _salesService.GetSalesByBranch(branchId.Value)
+                : _salesService.GetAllSales();
             return View(sales);
         }
         catch (Exception ex)

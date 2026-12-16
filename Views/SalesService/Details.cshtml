@@ -82,9 +82,12 @@
                             <td>@line.Tax_Amount</td>
                             <td>@line.Line_Total</td>
                             <td>
-                                <form asp-action="RemoveSaleItem" asp-route-id="@line.SD_Id" asp-route-saleId="@Model.S_Id" method="post" onsubmit="return confirm('Remove this item?');">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
-                                </form>
+                                @if (string.Equals(Model.Status, "Open", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <form asp-action="RemoveSaleItem" asp-route-id="@line.SD_Id" asp-route-saleId="@Model.S_Id" method="post" onsubmit="return confirm('Remove this item?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                                    </form>
+                                }
                             </td>
                         </tr>
                     }
@@ -106,11 +109,6 @@
             <input type="hidden" name="S_Id" value="@Model.S_Id" />
             <div class="form-grid">
                 <div class="field">
-                    <label class="form-label" for="SD_Id">Item ID</label>
-                    <input id="SD_Id" name="SD_Id" class="form-control" type="number" min="1" required />
-                </div>
-
-                <div class="field">
                     <label class="form-label" for="P_Id">Product</label>
                     <select id="P_Id" name="P_Id" class="form-select" required>
                         <option value="" data-price="">Select a product</option>
@@ -118,8 +116,7 @@
                         {
                             foreach (var product in (IEnumerable<project.Models.Product>)ViewBag.Products)
                             {
-                                <!-- تأكد إن اسم خاصية السعر في موديل Product هو Price -->
-                                <option value="@product.P_Id" data-price="@product.Cost_Price">@product.P_Name (#@product.P_Id)</option>
+                                <option value="@product.P_Id" data-selling-price="@product.Selling_Price" data-tax-rate="@product.Tax_Rate">@product.P_Name (#@product.P_Id)</option>
                             }
                         }
                     </select>
@@ -132,19 +129,22 @@
 
                 <div class="field">
                     <label class="form-label" for="Unit_Price">Unit price</label>
-                    <input id="Unit_Price" name="Unit_Price" class="form-control" type="number" step="0.01" min="0" value="0"required/>
-                    <!-- readonly عشان يتعبّى تلقائياً وما يتعدلش يدوياً -->
-                    
+                    <input id="Unit_Price" name="Unit_Price" class="form-control" type="number" min="0" value="0" readonly required />
                 </div>
 
                 <div class="field">
                     <label class="form-label" for="Discount">Discount</label>
-                    <input id="Discount" name="Discount" class="form-control" type="number" step="0.01" min="0" value="0" />
+                    <input id="Discount" name="Discount" class="form-control" type="number" value="0" readonly />
                 </div>
 
                 <div class="field">
                     <label class="form-label" for="Tax_Amount">Tax amount</label>
-                    <input id="Tax_Amount" name="Tax_Amount" class="form-control" type="number" step="0.01" min="0" value="0" />
+                    <input id="Tax_Amount" name="Tax_Amount" class="form-control" type="number" value="0" readonly />
+                </div>
+
+                <div class="field">
+                    <label class="form-label" for="Line_Total_Preview">Calculated total</label>
+                    <input id="Line_Total_Preview" class="form-control" type="text" value="0" readonly />
                 </div>
 
                 <input type="hidden" name="Line_Total" value="0" />

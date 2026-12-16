@@ -1,15 +1,108 @@
 @model project.Models.Stock_Tran
-@{ ViewData["Title"] = "Create stock transfer"; }
-<div class="page-header"><div><span class="eyebrow">Inventory</span><h1>New stock transfer</h1><p>Choose the source purchase and destination branch.</p></div></div>
-<div class="form-layout"><div class="panel form-panel"><form asp-action="CreateStockTransfer" method="post">
-	<div asp-validation-summary="All" class="alert alert-danger"></div>
-	<div class="form-grid">
-		<div class="field"><label asp-for="Trans_Id" class="form-label">Transfer ID</label><input asp-for="Trans_Id" class="form-control" type="number" min="1" /><span asp-validation-for="Trans_Id" class="text-danger"></span></div>
-		<div class="field"><label asp-for="Trans_Date" class="form-label">Date</label><input asp-for="Trans_Date" class="form-control" type="date" /><span asp-validation-for="Trans_Date" class="text-danger"></span></div>
-		<div class="field"><label asp-for="Status" class="form-label">Status</label><input asp-for="Status" class="form-control" maxlength="50" value="Pending" /><span asp-validation-for="Status" class="text-danger"></span></div>
-		<div class="field"><label asp-for="From_B_Id" class="form-label">Source purchase</label><select asp-for="From_B_Id" asp-items="ViewBag.SourcePurchases" class="form-select" required><option value="">Select a purchase</option></select><span asp-validation-for="From_B_Id" class="text-danger"></span></div>
-		<div class="field"><label asp-for="To_B_Id" class="form-label">Destination branch</label><select asp-for="To_B_Id" asp-items="ViewBag.Branches" class="form-select" required><option value="">Select a branch</option></select><span asp-validation-for="To_B_Id" class="text-danger"></span></div>
-	</div>
-	<div class="form-actions"><a asp-action="GetAllStockTransfers" class="btn btn-outline">Cancel</a><button type="submit" class="btn btn-primary">Create transfer</button></div>
-</form></div></div>
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+@{
+    ViewData["Title"] = "Create stock transfer";
+    var products = (IEnumerable<project.Models.Product>)ViewBag.Products;
+}
+
+<div class="page-header">
+    <div><span class="eyebrow">Inventory</span><h1>New stock transfer</h1><p>Choose a completed source purchase, destination branch, and transfer items.</p></div>
+</div>
+<div class="form-layout">
+    <div class="panel form-panel">
+        <form asp-action="CreateStockTransfer" method="post" id="createTransferForm">
+            <div asp-validation-summary="All" class="alert alert-danger"></div>
+            <div class="form-grid">
+                <div class="field"><label asp-for="Trans_Date" class="form-label">Date</label><input asp-for="Trans_Date" class="form-control" type="date" required /><span asp-validation-for="Trans_Date" class="text-danger"></span></div>
+                <div class="field"><label asp-for="From_B_Id" class="form-label">Source purchase</label><select asp-for="From_B_Id" asp-items="ViewBag.SourcePurchases" class="form-select" required><option value="">Select a completed purchase</option></select><span asp-validation-for="From_B_Id" class="text-danger"></span></div>
+                <div class="field"><label asp-for="To_B_Id" class="form-label">Destination branch</label><select asp-for="To_B_Id" asp-items="ViewBag.Branches" class="form-select" required><option value="">Select a branch</option></select><span asp-validation-for="To_B_Id" class="text-danger"></span></div>
+            </div>
+
+            <section class="mt-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 mb-0">Transfer items</h2>
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="addTransferItem">Add item</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead><tr><th>Product</th><th>Quantity</th><th></th></tr></thead>
+                        <tbody id="transferItems">
+                            @for (var index = 0; index < Model.Trans_Details.Count; index++)
+                            {
+                                var detail = Model.Trans_Details.ElementAt(index);
+                                <tr class="transfer-item-row">
+                                    <td>
+                                        <select name="Trans_Details[@index].P_Id" data-field="P_Id" class="form-select" required>
+                                            <option value="">Select product</option>
+                                            @foreach (var product in products)
+                                            {
+                                                if (detail.P_Id == product.P_Id)
+                                                {
+                                                    <option value="@product.P_Id" selected>@product.P_Name</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@product.P_Id">@product.P_Name</option>
+                                                }
+                                            }
+                                        </select>
+                                    </td>
+                                    <td><input name="Trans_Details[@index].Quantity" data-field="Quantity" class="form-control" type="number" min="0.001" step="0.001" value="@(detail.Quantity > 0m ? detail.Quantity : 1m)" required /></td>
+                                    <td><button type="button" class="btn btn-outline-danger btn-sm" data-remove-transfer-item aria-label="Remove item">Remove</button></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <div class="form-actions"><a asp-action="GetAllStockTransfers" class="btn btn-outline">Cancel</a><button type="submit" class="btn btn-primary">Create transfer</button></div>
+        </form>
+    </div>
+</div>
+
+<template id="transferItemTemplate">
+    <tr class="transfer-item-row">
+        <td>
+            <select name="Trans_Details[__index__].P_Id" data-field="P_Id" class="form-select" required>
+                <option value="">Select product</option>
+                @foreach (var product in products)
+                {
+                    <option value="@product.P_Id">@product.P_Name</option>
+                }
+            </select>
+        </td>
+        <td><input name="Trans_Details[__index__].Quantity" data-field="Quantity" class="form-control" type="number" min="0.001" step="0.001" value="1" required /></td>
+        <td><button type="button" class="btn btn-outline-danger btn-sm" data-remove-transfer-item aria-label="Remove item">Remove</button></td>
+    </tr>
+</template>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const rows = document.getElementById("transferItems");
+            const template = document.getElementById("transferItemTemplate");
+            const reindexRows = () => {
+                rows.querySelectorAll(".transfer-item-row").forEach((row, index) => {
+                    row.querySelectorAll("[data-field]").forEach(field => {
+                        field.name = `Trans_Details[${index}].${field.dataset.field}`;
+                    });
+                });
+            };
+
+            document.getElementById("addTransferItem").addEventListener("click", () => {
+                rows.appendChild(template.content.cloneNode(true));
+                reindexRows();
+            });
+
+            rows.addEventListener("click", event => {
+                const button = event.target.closest("[data-remove-transfer-item]");
+                if (!button) return;
+                button.closest(".transfer-item-row").remove();
+                reindexRows();
+            });
+
+            reindexRows();
+        })();
+    </script>
+}

@@ -7,7 +7,6 @@ namespace project.Models;
 
 public partial class Branch
 {
-    [Range(1, int.MaxValue)]
     public int B_Id { get; set; }
 
     [Required, StringLength(10)]

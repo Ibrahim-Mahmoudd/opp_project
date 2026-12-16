@@ -14,6 +14,7 @@ public class ProductService : IProductService
     }
     void IProductService.addProduct(Product p)
     {
+        p.P_Id = 0;
         db.Products.Add(p);
         db.SaveChanges();
         
@@ -58,18 +59,7 @@ public class ProductService : IProductService
             throw new Exception("Product not found.");  
         }
     }
-    Product IProductService.searchProduct(int id)
-    {
-        var product = db.Products.Find(id);
-        if (product != null)
-        {
-            return product;
-        }
-        else
-        {
-            throw new Exception("Product not found.");
-        }
-    }
+    Product? IProductService.searchProduct(int id) => db.Products.Find(id);
     List<Product> IProductService.viewAllProducts()
     {
         return db.Products.ToList();

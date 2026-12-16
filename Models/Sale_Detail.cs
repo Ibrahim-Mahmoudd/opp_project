@@ -14,8 +14,10 @@ public partial class Sale_Detail
 
     public int Unit_Price { get; set; }
 
+    [Range(0, int.MaxValue)]
     public int Discount { get; set; }
 
+    [Range(0, int.MaxValue)]
     public int Tax_Amount { get; set; }
 
     public int Line_Total { get; set; }

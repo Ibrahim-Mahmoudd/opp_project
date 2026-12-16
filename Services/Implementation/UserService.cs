@@ -13,6 +13,7 @@ public class UserService : IUserService
     private  readonly PosDbContext db;
     public void addUser(User u)
     {
+        u.User_Id = 0;
         db.Users.Add(u);
         db.SaveChanges();
     }

@@ -13,6 +13,7 @@ public class SupplierService : ISupplierService
     }
     public void AddSupplier(Supplier s)
     {
+        s.S_Id = 0;
         db.Suppliers.Add(s);
         db.SaveChanges();
     }

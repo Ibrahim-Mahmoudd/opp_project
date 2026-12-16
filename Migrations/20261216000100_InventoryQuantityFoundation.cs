@@ -14,8 +14,15 @@ public partial class InventoryQuantityFoundation : Migration
         migrationBuilder.Sql("""
             IF EXISTS (SELECT 1 FROM [Inventory] WHERE TRY_CONVERT(decimal(18,3), [Quantity]) IS NULL OR TRY_CONVERT(decimal(18,3), [Quantity]) < 0)
                 THROW 51000, 'Inventory.Quantity contains invalid or negative values. Clean the data before applying this migration.', 1;
-            IF EXISTS (SELECT 1 FROM [Inv_Trans] WHERE TRY_CONVERT(decimal(18,3), [Quantity]) IS NULL OR TRY_CONVERT(decimal(18,3), [Quantity]) <= 0 OR TRY_CONVERT(decimal(18,3), [Current_Balance]) IS NULL OR TRY_CONVERT(decimal(18,3), [Current_Balance]) < 0)
+            IF EXISTS (SELECT 1 FROM [Inv_Trans] WHERE TRY_CONVERT(decimal(18,3), [Quantity]) IS NULL OR TRY_CONVERT(decimal(18,3), [Current_Balance]) IS NULL OR TRY_CONVERT(decimal(18,3), [Current_Balance]) < 0 OR TRY_CONVERT(decimal(18,3), [Quantity]) = 0)
                 THROW 51001, 'Inv_Trans contains invalid quantity or balance values. Clean the data before applying this migration.', 1;
+            IF EXISTS (SELECT 1 FROM [Inv_Trans] WHERE TRY_CONVERT(decimal(18,3), [Quantity]) < 0 AND [Trans_Type] <> 'Sale')
+                THROW 51006, 'Inv_Trans contains negative quantities for transaction types that cannot be safely normalized.', 1;
+            UPDATE [Inv_Trans]
+            SET [Quantity] = CONVERT(varchar(50), ABS(TRY_CONVERT(decimal(18,3), [Quantity])))
+            WHERE [Trans_Type] = 'Sale' AND TRY_CONVERT(decimal(18,3), [Quantity]) < 0;
+            IF EXISTS (SELECT 1 FROM [Inv_Trans] WHERE TRY_CONVERT(decimal(18,3), [Quantity]) <= 0)
+                THROW 51007, 'Inv_Trans quantity must be positive after legacy sale normalization.', 1;
             IF EXISTS (SELECT 1 FROM [Purchase_Details] WHERE TRY_CONVERT(decimal(18,3), [Quantity]) IS NULL OR TRY_CONVERT(decimal(18,3), [Quantity]) <= 0)
                 THROW 51002, 'Purchase_Details.Quantity contains invalid values.', 1;
             IF EXISTS (SELECT 1 FROM [Sale_Details] WHERE TRY_CONVERT(decimal(18,3), [Quantity]) IS NULL OR TRY_CONVERT(decimal(18,3), [Quantity]) <= 0)

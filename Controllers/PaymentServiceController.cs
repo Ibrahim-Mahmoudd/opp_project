@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 using project.Data;
 using project.Models;
+using System.Data;
 
 namespace project.Controllers;
 
@@ -39,10 +41,10 @@ public class PaymentServiceController : Controller
     private void PopulateSales()
     {
         var sales = _db.Sales
+            .Include(sale => sale.C_IdNavigation)
             .OrderByDescending(sale => sale.Sale_Date)
-            .Select(sale => new { sale.S_Id, Display = "Sale #" + sale.S_Id })
             .ToList();
-        ViewBag.Sales = new SelectList(sales, "S_Id", "Display");
+        ViewBag.Sales = sales;
         ViewBag.PaymentMethods = new SelectList(PaymentMethodNames.Select(method => new { Value = method.Key, Name = method.Value }), "Value", "Name");
     }
 
@@ -63,8 +65,27 @@ public class PaymentServiceController : Controller
 
         try
         {
+            using var transaction = _db.Database.BeginTransaction(IsolationLevel.Serializable);
+            var sale = _db.Sales.SingleOrDefault(item => item.S_Id == payment.S_Id);
+            if (sale == null)
+            {
+                ModelState.AddModelError(nameof(payment.S_Id), "The selected sale was not found.");
+            }
+            else if (payment.Amount < sale.Grand_Total)
+            {
+                ModelState.AddModelError(nameof(payment.Amount), "Payment cannot be less than the sale total.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                PopulateSales();
+                return View(payment);
+            }
+
+            payment.Pay_Id = 0;
             _db.Payments.Add(payment);
             _db.SaveChanges();
+            transaction.Commit();
             TempData["SuccessMessage"] = "Payment recorded successfully.";
             return RedirectToAction(nameof(Index));
         }

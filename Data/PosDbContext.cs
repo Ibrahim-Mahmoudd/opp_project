@@ -46,11 +46,28 @@ public partial class PosDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.HasSequence<int>("Seq_Branches_B_Id", "dbo");
+        modelBuilder.HasSequence<int>("Seq_Categories_C_Id", "dbo");
+        modelBuilder.HasSequence<int>("Seq_Customer_C_Id", "dbo");
+        modelBuilder.HasSequence<int>("Seq_Inv_Trans_T_Id", "dbo");
+        modelBuilder.HasSequence<int>("Seq_Inventory_Inv_Id", "dbo");
+        modelBuilder.HasSequence<int>("Seq_Payment_Pay_Id", "dbo");
+        modelBuilder.HasSequence<int>("Seq_Product_P_Id", "dbo");
+        modelBuilder.HasSequence<int>("Seq_Purchase_P_Id", "dbo");
+        modelBuilder.HasSequence<int>("Seq_Purchase_Details_PD_Id", "dbo");
+        modelBuilder.HasSequence<int>("Seq_Roles_R_Id", "dbo");
+        modelBuilder.HasSequence<int>("Seq_Sales_S_Id", "dbo");
+        modelBuilder.HasSequence<int>("Seq_Sale_Details_SD_Id", "dbo");
+        modelBuilder.HasSequence<int>("Seq_Stock_Trans_Trans_Id", "dbo");
+        modelBuilder.HasSequence<int>("Seq_Suppliers_S_Id", "dbo");
+        modelBuilder.HasSequence<int>("Seq_Trans_Detail_TD_Id", "dbo");
+        modelBuilder.HasSequence<int>("Seq_Users_User_Id", "dbo");
+
         modelBuilder.Entity<Branch>(entity =>
         {
             entity.HasKey(e => e.B_Id);
 
-            entity.Property(e => e.B_Id).ValueGeneratedNever();
+            entity.Property(e => e.B_Id).ValueGeneratedOnAdd().HasDefaultValueSql("NEXT VALUE FOR [dbo].[Seq_Branches_B_Id]");
             entity.Property(e => e.Address)
                 .HasMaxLength(50)
                 .IsUnicode(false);
@@ -75,7 +92,7 @@ public partial class PosDbContext : DbContext
         {
             entity.HasKey(e => e.C_Id);
 
-            entity.Property(e => e.C_Id).ValueGeneratedNever();
+            entity.Property(e => e.C_Id).ValueGeneratedOnAdd().HasDefaultValueSql("NEXT VALUE FOR [dbo].[Seq_Categories_C_Id]");
             entity.Property(e => e.C_Name)
                 .HasMaxLength(50)
                 .IsUnicode(false);
@@ -90,7 +107,7 @@ public partial class PosDbContext : DbContext
 
             entity.ToTable("Customer");
 
-            entity.Property(e => e.C_Id).ValueGeneratedNever();
+            entity.Property(e => e.C_Id).ValueGeneratedOnAdd().HasDefaultValueSql("NEXT VALUE FOR [dbo].[Seq_Customer_C_Id]");
             entity.Property(e => e.Address)
                 .HasMaxLength(50)
                 .IsUnicode(false);
@@ -101,13 +118,17 @@ public partial class PosDbContext : DbContext
             entity.Property(e => e.Name)
                 .HasMaxLength(50)
                 .IsUnicode(false);
+            entity.Property(e => e.Phone)
+                .HasColumnType("varchar(20)")
+                .HasMaxLength(20)
+                .IsUnicode(false);
         });
 
         modelBuilder.Entity<Inv_Tran>(entity =>
         {
             entity.HasKey(e => e.T_Id);
 
-            entity.Property(e => e.T_Id).ValueGeneratedNever();
+            entity.Property(e => e.T_Id).ValueGeneratedOnAdd().HasDefaultValueSql("NEXT VALUE FOR [dbo].[Seq_Inv_Trans_T_Id]");
             entity.Property(e => e.Created_At)
                 .HasMaxLength(50)
                 .IsUnicode(false);
@@ -142,7 +163,7 @@ public partial class PosDbContext : DbContext
         {
             entity.HasKey(e => e.Inv_Id);
 
-            entity.Property(e => e.Inv_Id).ValueGeneratedNever();
+            entity.Property(e => e.Inv_Id).ValueGeneratedOnAdd().HasDefaultValueSql("NEXT VALUE FOR [dbo].[Seq_Inventory_Inv_Id]");
             entity.Property(e => e.Quantity).HasPrecision(18, 3);
 
             entity.HasIndex(e => new { e.B_Id, e.P_Id }).IsUnique();
@@ -167,7 +188,7 @@ public partial class PosDbContext : DbContext
 
             entity.ToTable("Payment");
 
-            entity.Property(e => e.Pay_Id).ValueGeneratedNever();
+            entity.Property(e => e.Pay_Id).ValueGeneratedOnAdd().HasDefaultValueSql("NEXT VALUE FOR [dbo].[Seq_Payment_Pay_Id]");
             entity.Property(e => e.Notes)
                 .HasMaxLength(50)
                 .IsUnicode(false);
@@ -184,7 +205,7 @@ public partial class PosDbContext : DbContext
 
             entity.ToTable("Product");
 
-            entity.Property(e => e.P_Id).ValueGeneratedNever();
+            entity.Property(e => e.P_Id).ValueGeneratedOnAdd().HasDefaultValueSql("NEXT VALUE FOR [dbo].[Seq_Product_P_Id]");
             entity.Property(e => e.P_Name)
                 .HasMaxLength(50)
                 .IsUnicode(false);
@@ -201,7 +222,7 @@ public partial class PosDbContext : DbContext
 
             entity.ToTable("Purchase");
 
-            entity.Property(e => e.P_Id).ValueGeneratedNever();
+            entity.Property(e => e.P_Id).ValueGeneratedOnAdd().HasDefaultValueSql("NEXT VALUE FOR [dbo].[Seq_Purchase_P_Id]");
             entity.Property(e => e.Status)
                 .HasMaxLength(50)
                 .IsUnicode(false);
@@ -221,7 +242,7 @@ public partial class PosDbContext : DbContext
         {
             entity.HasKey(e => e.PD_Id);
 
-            entity.Property(e => e.PD_Id).ValueGeneratedNever();
+            entity.Property(e => e.PD_Id).ValueGeneratedOnAdd().HasDefaultValueSql("NEXT VALUE FOR [dbo].[Seq_Purchase_Details_PD_Id]");
             entity.Property(e => e.Quantity).HasPrecision(18, 3);
             entity.ToTable("Purchase_Details", table =>
                 table.HasCheckConstraint("CK_Purchase_Details_Quantity_Positive", "[Quantity] > 0"));
@@ -241,7 +262,7 @@ public partial class PosDbContext : DbContext
         {
             entity.HasKey(e => e.R_Id);
 
-            entity.Property(e => e.R_Id).ValueGeneratedNever();
+            entity.Property(e => e.R_Id).ValueGeneratedOnAdd().HasDefaultValueSql("NEXT VALUE FOR [dbo].[Seq_Roles_R_Id]");
             entity.Property(e => e.Description)
                 .HasMaxLength(50)
                 .IsUnicode(false);
@@ -254,7 +275,7 @@ public partial class PosDbContext : DbContext
         {
             entity.HasKey(e => e.S_Id);
 
-            entity.Property(e => e.S_Id).ValueGeneratedNever();
+            entity.Property(e => e.S_Id).ValueGeneratedOnAdd().HasDefaultValueSql("NEXT VALUE FOR [dbo].[Seq_Sales_S_Id]");
             entity.Property(e => e.Status)
                 .HasMaxLength(50)
                 .IsUnicode(false);
@@ -279,7 +300,7 @@ public partial class PosDbContext : DbContext
         {
             entity.HasKey(e => e.SD_Id);
 
-            entity.Property(e => e.SD_Id).ValueGeneratedNever();
+            entity.Property(e => e.SD_Id).ValueGeneratedOnAdd().HasDefaultValueSql("NEXT VALUE FOR [dbo].[Seq_Sale_Details_SD_Id]");
             entity.Property(e => e.Quantity).HasPrecision(18, 3);
             entity.ToTable("Sale_Details", table =>
                 table.HasCheckConstraint("CK_Sale_Details_Quantity_Positive", "[Quantity] > 0"));
@@ -299,7 +320,7 @@ public partial class PosDbContext : DbContext
         {
             entity.HasKey(e => e.Trans_Id);
 
-            entity.Property(e => e.Trans_Id).ValueGeneratedNever();
+            entity.Property(e => e.Trans_Id).ValueGeneratedOnAdd().HasDefaultValueSql("NEXT VALUE FOR [dbo].[Seq_Stock_Trans_Trans_Id]");
             entity.Property(e => e.Status)
                 .HasMaxLength(50)
                 .IsUnicode(false);
@@ -319,7 +340,7 @@ public partial class PosDbContext : DbContext
         {
             entity.HasKey(e => e.S_Id);
 
-            entity.Property(e => e.S_Id).ValueGeneratedNever();
+            entity.Property(e => e.S_Id).ValueGeneratedOnAdd().HasDefaultValueSql("NEXT VALUE FOR [dbo].[Seq_Suppliers_S_Id]");
             entity.Property(e => e.Address)
                 .HasMaxLength(50)
                 .IsUnicode(false);
@@ -329,13 +350,17 @@ public partial class PosDbContext : DbContext
             entity.Property(e => e.S_Name)
                 .HasMaxLength(50)
                 .IsUnicode(false);
+            entity.Property(e => e.Phone)
+                .HasColumnType("varchar(20)")
+                .HasMaxLength(20)
+                .IsUnicode(false);
         });
 
         modelBuilder.Entity<Trans_Detail>(entity =>
         {
             entity.HasKey(e => e.TD_Id);
 
-            entity.Property(e => e.TD_Id).ValueGeneratedNever();
+            entity.Property(e => e.TD_Id).ValueGeneratedOnAdd().HasDefaultValueSql("NEXT VALUE FOR [dbo].[Seq_Trans_Detail_TD_Id]");
             entity.Property(e => e.Quantity).HasPrecision(18, 3);
             entity.ToTable("Trans_Detail", table =>
                 table.HasCheckConstraint("CK_Trans_Detail_Quantity_Positive", "[Quantity] > 0"));
@@ -355,7 +380,7 @@ public partial class PosDbContext : DbContext
         {
             entity.HasKey(e => e.User_Id);
 
-            entity.Property(e => e.User_Id).ValueGeneratedNever();
+            entity.Property(e => e.User_Id).ValueGeneratedOnAdd().HasDefaultValueSql("NEXT VALUE FOR [dbo].[Seq_Users_User_Id]");
             entity.Property(e => e.Email)
                 .HasMaxLength(50)
                 .IsUnicode(false);
@@ -364,6 +389,10 @@ public partial class PosDbContext : DbContext
                 .IsUnicode(false);
             entity.Property(e => e.L_Name)
                 .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.Phone)
+                .HasColumnType("varchar(20)")
+                .HasMaxLength(20)
                 .IsUnicode(false);
         });
 

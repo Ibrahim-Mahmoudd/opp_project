@@ -6,7 +6,7 @@ namespace project.Services.Interface;
 
 public interface IInventoryService
 {
-    List<Inventory> GetAllInventoryItems();
+    List<Inventory> GetAllInventoryItems(int? productId = null, int? branchId = null);
     List<Inventory> GetInventoryByBranch (int branchId) ;
     List<Inventory> GetProductStock (int productId) ;
     List<Inventory> GetLowStockProducts () ;

@@ -2,10 +2,9 @@
 @{ ViewData["Title"] = "Create User"; }
 <h1>Create User</h1>
 <form asp-action="Create" method="post"><div asp-validation-summary="All" class="alert alert-danger"></div>
-<div class="mb-3"><label asp-for="User_Id" class="form-label">User ID</label><input asp-for="User_Id" class="form-control" type="number" min="1" required /><span asp-validation-for="User_Id" class="text-danger"></span></div>
 <div class="mb-3"><label asp-for="F_Name" class="form-label"></label><input asp-for="F_Name" class="form-control" /><span asp-validation-for="F_Name" class="text-danger"></span></div>
 <div class="mb-3"><label asp-for="L_Name" class="form-label"></label><input asp-for="L_Name" class="form-control" /><span asp-validation-for="L_Name" class="text-danger"></span></div>
-<div class="mb-3"><label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control" /></div>
+<div class="mb-3"><label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control" type="tel" maxlength="20" /><span asp-validation-for="Phone" class="text-danger"></span></div>
 <div class="mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" /></div>
 <div class="mb-3"><label asp-for="R_Id" class="form-label">Role</label><select asp-for="R_Id" asp-items="ViewBag.Roles" class="form-select"><option value="">Select a role</option></select><span asp-validation-for="R_Id" class="text-danger"></span></div>
 <div class="mb-3"><label asp-for="B_Id" class="form-label">Branch</label><select asp-for="B_Id" asp-items="ViewBag.Branches" class="form-select"><option value="">Select a branch</option></select><span asp-validation-for="B_Id" class="text-danger"></span></div>

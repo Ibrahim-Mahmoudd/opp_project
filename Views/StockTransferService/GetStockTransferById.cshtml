@@ -1,4 +1,95 @@
 @model project.Models.Stock_Tran
-@{ ViewData["Title"] = "Transfer details"; }
-<div class="page-header"><div><span class="eyebrow">Inventory</span><h1>Transfer #@Model.Trans_Id</h1><p>Purchase-to-branch stock transfer summary.</p></div><div class="header-actions"><a asp-action="GetAllStockTransfers" class="btn btn-outline">Back to transfers</a>@if (!string.Equals(Model.Status, "Approved", StringComparison.OrdinalIgnoreCase) && !string.Equals(Model.Status, "Cancelled", StringComparison.OrdinalIgnoreCase)) { <form asp-action="ApproveStockTransfer" asp-route-transferId="@Model.Trans_Id" method="post"><button type="submit" class="btn btn-primary">Approve</button></form><form asp-action="CancelStockTransfer" asp-route-transferId="@Model.Trans_Id" method="post"><button type="submit" class="btn btn-outline-danger">Cancel</button></form> }</div></div>
-<section class="panel detail-panel"><div class="panel-header"><h2>Transfer information</h2></div><dl class="detail-list"><div><dt>Date</dt><dd>@Model.Trans_Date.ToString("dd MMM yyyy")</dd></div><div><dt>Status</dt><dd>@Model.Status</dd></div><div><dt>Source purchase</dt><dd>@(((Dictionary<int, string>)ViewBag.PurchaseNames).GetValueOrDefault(Model.From_B_Id, $"Purchase #{Model.From_B_Id}"))</dd></div><div><dt>Destination branch</dt><dd>@(((Dictionary<int, string>)ViewBag.BranchNames).GetValueOrDefault(Model.To_B_Id, $"Branch #{Model.To_B_Id}"))</dd></div></dl></section>
+@{
+    ViewData["Title"] = "Transfer details";
+}
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Inventory</span>
+        <h1>Transfer #@Model.Trans_Id</h1>
+        <p>Purchase-to-branch stock transfer summary.</p>
+    </div>
+    <div class="header-actions">
+        <a asp-action="GetAllStockTransfers" class="btn btn-outline">Back to transfers</a>
+        @if (string.Equals(Model.Status, "Pending", StringComparison.OrdinalIgnoreCase))
+        {
+            <form asp-action="ApproveStockTransfer" asp-route-transferId="@Model.Trans_Id" method="post">
+                <button type="submit" class="btn btn-primary">Approve</button>
+            </form>
+            <form asp-action="CancelStockTransfer" asp-route-transferId="@Model.Trans_Id" method="post">
+                <button type="submit" class="btn btn-outline-danger">Cancel</button>
+            </form>
+        }
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+@if (TempData["ErrorMessage"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<section class="panel detail-panel mb-4">
+    <div class="panel-header"><h2>Transfer information</h2></div>
+    <dl class="detail-list">
+        <div><dt>Date</dt><dd>@Model.Trans_Date.ToString("dd MMM yyyy")</dd></div>
+        <div><dt>Status</dt><dd>@Model.Status</dd></div>
+        <div><dt>Source purchase</dt><dd>@(((Dictionary<int, string>)ViewBag.PurchaseNames).GetValueOrDefault(Model.From_B_Id, $"Purchase #{Model.From_B_Id}"))</dd></div>
+        <div><dt>Destination branch</dt><dd>@(((Dictionary<int, string>)ViewBag.BranchNames).GetValueOrDefault(Model.To_B_Id, $"Branch #{Model.To_B_Id}"))</dd></div>
+    </dl>
+</section>
+
+<div class="panel table-panel mb-4">
+    <div class="table-toolbar"><strong>Transfer items (@Model.Trans_Details.Count)</strong></div>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Product</th><th>Quantity</th><th>Unit cost</th></tr>
+            </thead>
+            <tbody>
+                @if (Model.Trans_Details.Any())
+                {
+                    foreach (var item in Model.Trans_Details)
+                    {
+                        <tr>
+                            <td>@(item.P_IdNavigation?.P_Name ?? $"Product #{item.P_Id}")</td>
+                            <td>@item.Quantity</td>
+                            <td>@item.Unit_Cost</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="3">No items have been added to this transfer.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (string.Equals(Model.Status, "Pending", StringComparison.OrdinalIgnoreCase))
+{
+    <div class="panel form-panel">
+        <div class="panel-header"><h2>Add transfer item</h2></div>
+        <form asp-action="AddTransferItem" asp-route-transferId="@Model.Trans_Id" method="post">
+            <div class="form-grid">
+                <div class="field">
+                    <label class="form-label" for="productId">Product</label>
+                    <select id="productId" name="productId" asp-items="ViewBag.TransferProducts" class="form-select" required>
+                        <option value="">Select a product from the source purchase</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label class="form-label" for="quantity">Quantity</label>
+                    <input id="quantity" name="quantity" class="form-control" type="number" min="0.001" step="0.001" required />
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Add item</button>
+            </div>
+        </form>
+    </div>
+}

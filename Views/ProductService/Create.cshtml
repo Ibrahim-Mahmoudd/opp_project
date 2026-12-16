@@ -3,7 +3,7 @@
 <div class="page-header"><div><span class="eyebrow">Catalog</span><h1>Create product</h1><p>Add a new item to the product catalog.</p></div></div>
 <div class="form-layout"><div class="panel form-panel"><form asp-action="Create" method="post">
 <div asp-validation-summary="All" class="alert alert-danger"></div>
-<div class="form-grid"><div class="field"><label asp-for="P_Id" class="form-label">Product ID</label><input asp-for="P_Id" class="form-control" type="number" min="1" required /></div><div class="field"><label asp-for="P_Name" class="form-label">Product name</label><input asp-for="P_Name" class="form-control" placeholder="Enter product name" /></div>
+<div class="form-grid"><div class="field"><label asp-for="P_Name" class="form-label">Product name</label><input asp-for="P_Name" class="form-control" placeholder="Enter product name" /></div>
 <div class="field"><label asp-for="C_Id" class="form-label">Category</label><select asp-for="C_Id" asp-items="ViewBag.Categories" class="form-select"><option value="">Select a category</option></select><span asp-validation-for="C_Id" class="text-danger"></span></div>
 <div class="field"><label asp-for="Cost_Price" class="form-label">Cost price</label><input asp-for="Cost_Price" class="form-control" placeholder="0" /></div>
 <div class="field"><label asp-for="Selling_Price" class="form-label">Selling price</label><input asp-for="Selling_Price" class="form-control" placeholder="0" /></div>

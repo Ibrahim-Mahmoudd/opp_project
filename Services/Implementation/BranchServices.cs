@@ -14,6 +14,7 @@ public class BranchServices : IBranchServices
     }
     public void addBranch(Branch b)
     {
+        b.B_Id = 0;
         db.Branches.Add(b);
         db.SaveChanges();
     }

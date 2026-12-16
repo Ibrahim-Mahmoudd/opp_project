@@ -33,12 +33,13 @@ public class ProductServiceController : Controller
     [HttpGet]
     public IActionResult Details(int id)
     {
-        var product = _productService.searchProduct(id);
+        var product = _db.Products
+            .Include(item => item.C_IdNavigation)
+            .FirstOrDefault(item => item.P_Id == id);
         if (product == null)
         {
-            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
+            return NotFound();
         }
-        product = _db.Products.Include(item => item.C_IdNavigation).FirstOrDefault(item => item.P_Id == id)!;
         return View(product);
     }
 
@@ -80,7 +81,7 @@ public class ProductServiceController : Controller
         var product = _productService.searchProduct(id);
         if (product == null)
         {
-            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
+            return NotFound();
         }
         PopulateCategories();
         return View(product);

@@ -15,6 +15,7 @@ public class CategoryService : ICategoryService
 
     public void addCategory(Category c)
     {
+        c.C_Id = 0;
         db.Categories.Add(c);
         db.SaveChanges();
     }

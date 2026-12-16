@@ -21,9 +21,10 @@ public class InventoryTransactionServiceController : Controller
 
     // GET: InventoryTransactionService
     [HttpGet]
-    public IActionResult GetAllInventoryTransactions()
+    public IActionResult GetAllInventoryTransactions(int? productId, int? branchId, int? userId)
     {
-        var transactions = _inventoryTransactionService.GetAllInventoryTransactions();
+        LoadFilterDropdowns(productId, branchId, userId);
+        var transactions = _inventoryTransactionService.GetAllInventoryTransactions(productId, branchId, userId);
         return View(transactions);
     }
 
@@ -34,7 +35,7 @@ public class InventoryTransactionServiceController : Controller
         var transaction = _inventoryTransactionService.GetInventoryTransactionById(id);
         if (transaction == null)
         {
-            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });  
+            return NotFound();
         }
         return View("GetInventoryTransactionById", transaction);
     }
@@ -74,18 +75,37 @@ public class InventoryTransactionServiceController : Controller
         ViewBag.Users = new SelectList(users, "User_Id", "FullName");
     }
 
+    private void LoadFilterDropdowns(int? selectedProductId, int? selectedBranchId, int? selectedUserId)
+    {
+        ViewBag.FilterProducts = _dbContext.Products.OrderBy(product => product.P_Name).ToList();
+        ViewBag.FilterBranches = _dbContext.Branches.OrderBy(branch => branch.B_Name).ToList();
+        var users = _dbContext.Users
+            .OrderBy(user => user.F_Name)
+            .Select(user => new { user.User_Id, FullName = user.F_Name + " " + user.L_Name })
+            .ToList();
+        ViewBag.FilterUsers = users.Select(user => new SelectListItem
+        {
+            Value = user.User_Id.ToString(),
+            Text = user.FullName,
+            Selected = selectedUserId == user.User_Id
+        }).ToList();
+        ViewBag.SelectedProductId = selectedProductId;
+        ViewBag.SelectedBranchId = selectedBranchId;
+        ViewBag.SelectedUserId = selectedUserId;
+    }
+
     [HttpGet]
     public IActionResult CreateInventoryTransaction()
     {
         LoadDropdowns();
        
-        return View(new Inv_Tran { Created_At = DateTime.Now.ToString("yyyy-MM-ddTHH:mm") });
+        return View(new InventoryTransactionInput { Created_At = DateTime.Now.ToString("yyyy-MM-ddTHH:mm") });
     }
     // POST: InventoryTransactionService
     
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult CreateInventoryTransaction(Inv_Tran model)
+    public IActionResult CreateInventoryTransaction(InventoryTransactionInput model)
     {
         if (!ModelState.IsValid)
         {
@@ -93,10 +113,18 @@ public class InventoryTransactionServiceController : Controller
             return View(model);
         }
 
-        // باقي كود الحفظ...
-        _dbContext.Inv_Trans.Add(model);
-        _dbContext.SaveChanges();
-        return RedirectToAction(nameof(GetAllInventoryTransactions));
+        try
+        {
+            _inventoryTransactionService.CreateInventoryTransaction(model);
+            TempData["SuccessMessage"] = "Inventory transaction recorded and stock updated.";
+            return RedirectToAction(nameof(GetAllInventoryTransactions));
+        }
+        catch (Exception ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            LoadDropdowns();
+            return View(model);
+        }
     }
 
 }
