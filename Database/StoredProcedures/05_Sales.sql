@@ -29,8 +29,8 @@ BEGIN
    THROW 51305,'One or more sale products were not found.',1;
   DECLARE @Subtotal INT=(SELECT CONVERT(INT,ROUND(SUM(UnitPrice*Qty),0)) FROM @Lines),
           @TaxTotal INT=(SELECT SUM(Tax) FROM @Lines),
-          @GrandTotal INT=(SELECT SUM(LineTotal) FROM @Lines),
-          @NewSale TABLE(SaleId INT);
+          @GrandTotal INT=(SELECT SUM(LineTotal) FROM @Lines);
+  DECLARE @NewSale TABLE(SaleId INT);
   INSERT dbo.Sales(Sale_Date,Status,Sub_Total,Discount,Tax_Amount,Grand_Total,C_Id,User_Id,B_Id)
   OUTPUT INSERTED.S_Id INTO @NewSale(SaleId)
   VALUES(@SaleDate,'Open',@Subtotal,0,@TaxTotal,@GrandTotal,@CustomerId,@UserId,@BranchId);
