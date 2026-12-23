@@ -27,6 +27,8 @@ BEGIN
    THROW 51304,'Each sale item must have a valid product and positive quantity.',1;
   IF (SELECT COUNT(*) FROM @Lines)<>(SELECT COUNT(*) FROM OPENJSON(@DetailsJson))
    THROW 51305,'One or more sale products were not found.',1;
+  IF EXISTS(SELECT 1 FROM OPENJSON(@DetailsJson) WITH(ProductId INT '$.P_Id') j JOIN dbo.Product p ON p.P_Id=j.ProductId WHERE p.Selling_Price<0 OR p.Tax_Rate<0)
+   THROW 51306,'A sale product has an invalid price or tax rate.',1;
   DECLARE @Subtotal INT=(SELECT CONVERT(INT,ROUND(SUM(UnitPrice*Qty),0)) FROM @Lines),
           @TaxTotal INT=(SELECT SUM(Tax) FROM @Lines),
           @GrandTotal INT=(SELECT SUM(LineTotal) FROM @Lines);
