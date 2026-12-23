@@ -1,80 +1,31 @@
+using Microsoft.EntityFrameworkCore;
 using project.Models;
 using project.Data;
 using project.Services.Interface;
-using System.Data.Entity;
+
 namespace project.Services.Implementation;
 
 public class SupplierService : ISupplierService
 {
-    private readonly PosDbContext db;
-    public SupplierService(PosDbContext db)
-    {
-        this.db = db;
-    }
-    public void AddSupplier(Supplier s)
-    {
-        s.S_Id = 0;
-        db.Suppliers.Add(s);
-        db.SaveChanges();
-    }
-    public List<Supplier> GetAllSuppliers()
-    {
-        return db.Suppliers.ToList();
-    }
-    public Supplier SearchSupplierById(int id)
-    {
-        var supplier = db.Suppliers.Find(id);
-        if (supplier != null)
-        {
-            return supplier;
-        }
-        else
-        {
-            throw new Exception("Supplier not found.");
-        }
-    }
-    public void UpdateSupplier(int id, Supplier s)
-    {
-        var supplier = db.Suppliers.Find(s.S_Id);
-        if (supplier != null)
-        {
-            supplier.S_Name = s.S_Name;
-            supplier.Phone = s.Phone;
-            supplier.Email = s.Email;
-            supplier.Address = s.Address;
-           supplier.Purchases = s.Purchases;
+    private readonly PosDbContext _db;
+    public SupplierService(PosDbContext db) => _db = db;
 
-            db.SaveChanges();
-        }
-        else
-        {
-            throw new Exception("Supplier not found.");
-        }
-    }
-    public void DeleteSupplier(int id)
-    {
-        var supplier = db.Suppliers.Find(id);
-        if (supplier != null)
-        {
-            db.Suppliers.Remove(supplier);
-            db.SaveChanges();
-        }
-        else
-        {
-            throw new Exception("Supplier not found.");
-        }
-    }
-    public List<Purchase> GetSupplierPurchases(int supplierId)
-    {
-        var supplier = db.Suppliers.Include(s => s.Purchases).FirstOrDefault(s => s.S_Id == supplierId);
-        if (supplier != null)
-        {
-            return supplier.Purchases.ToList();
-        }
-        else
-        {
-            throw new Exception("Supplier not found.");
-        }
-    }
-   
+    public void AddSupplier(Supplier s) =>
+        _db.Database.ExecuteSqlInterpolated($"EXEC dbo.usp_Supplier_Save @Id={null}, @Name={s.S_Name}, @Phone={s.Phone}, @Address={s.Address}, @Email={s.Email}, @TaxNo={s.Tax_No}");
+
+    public List<Supplier> GetAllSuppliers() =>
+        _db.Suppliers.FromSqlInterpolated($"EXEC dbo.usp_Supplier_Get @Id={null}").AsNoTracking().ToList();
+
+    public Supplier SearchSupplierById(int id) =>
+        _db.Suppliers.FromSqlInterpolated($"EXEC dbo.usp_Supplier_Get @Id={id}").AsNoTracking().FirstOrDefault()
+        ?? throw new InvalidOperationException("Supplier not found.");
+
+    public void UpdateSupplier(int id, Supplier s) =>
+        _db.Database.ExecuteSqlInterpolated($"EXEC dbo.usp_Supplier_Save @Id={id}, @Name={s.S_Name}, @Phone={s.Phone}, @Address={s.Address}, @Email={s.Email}, @TaxNo={s.Tax_No}");
+
+    public void DeleteSupplier(int id) =>
+        _db.Database.ExecuteSqlInterpolated($"EXEC dbo.usp_Supplier_Delete @Id={id}");
+
+    public List<Purchase> GetSupplierPurchases(int supplierId) =>
+        _db.Purchases.FromSqlInterpolated($"EXEC dbo.usp_Supplier_GetPurchases @SupplierId={supplierId}").AsNoTracking().ToList();
 }
