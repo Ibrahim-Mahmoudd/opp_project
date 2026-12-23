@@ -27,7 +27,7 @@ public class BranchServices : IBranchServices
         _db.Branches.FromSqlInterpolated($"EXEC dbo.usp_Branch_Get @Id={null}").AsNoTracking().ToList();
 
     public void AssignManagerToBranch(int branchId, int managerId) =>
-        _db.Database.ExecuteSqlInterpolated($"EXEC dbo.usp_Branch_Save @Id={branchId}, @Name={(string?)null}, @Phone={(string?)null}, @Address={(string?)null}, @Email={(string?)null}, @ManagerId={managerId}");
+        _db.Database.ExecuteSqlInterpolated($"EXEC dbo.usp_Branch_AssignManager @BranchId={branchId}, @ManagerId={managerId}");
 
     public User GetBranchManager(int branchId) =>
         _db.Users.FromSqlInterpolated($"EXEC dbo.usp_Branch_GetManager @BranchId={branchId}").AsNoTracking().FirstOrDefault()
