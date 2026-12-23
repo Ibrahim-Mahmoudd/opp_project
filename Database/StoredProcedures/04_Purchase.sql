@@ -28,10 +28,11 @@ BEGIN
   IF EXISTS(SELECT 1 FROM @Lines WHERE Qty*Cost-Discount+Tax<0)
     THROW 51207,'Discount cannot exceed the item cost.',1;
   DECLARE @Total INT=(SELECT SUM(LineTotal) FROM @Lines);
+  DECLARE @NewPurchase TABLE(PurchaseId INT);
   INSERT dbo.Purchase(P_Date,Status,Total_Amount,Paid_Amount,S_Id,B_Id)
+  OUTPUT INSERTED.P_Id INTO @NewPurchase(PurchaseId)
   VALUES(@PurchaseDate,'Open',@Total,0,@SupplierId,@BranchId);
-  DECLARE @PurchaseId INT=CONVERT(INT, SCOPE_IDENTITY());
-  IF @PurchaseId IS NULL OR @PurchaseId=0 SET @PurchaseId=CONVERT(INT,IDENT_CURRENT('dbo.Purchase'));
+  DECLARE @PurchaseId INT=(SELECT TOP(1) PurchaseId FROM @NewPurchase);
   INSERT dbo.Purchase_Details(Quantity,Cost_Price,Discount,Tax_Amount,Line_Total,Purchase_P_Id,Product_P_Id)
   SELECT Qty,Cost,Discount,Tax,LineTotal,@PurchaseId,ProductId FROM @Lines;
   COMMIT;
