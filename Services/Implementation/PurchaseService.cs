@@ -83,9 +83,6 @@ public class PurchaseServices : IPurchaseServices
 
     public List<Purchase> GetPurchasesByBranch(int branchId)
     {
-        if (!_db.Branches.Any(b => b.B_Id == branchId))
-            throw new InvalidOperationException("Branch not found.");
-
         var rows = _db.Purchases
             .FromSqlInterpolated($"EXEC dbo.usp_Purchase_Get @Id={null}, @SupplierId={null}, @BranchId={branchId}")
             .AsNoTracking().ToList();
