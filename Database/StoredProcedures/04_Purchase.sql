@@ -165,6 +165,7 @@ GO
 
 CREATE OR ALTER PROCEDURE dbo.usp_Purchase_Get @Id INT=NULL,@SupplierId INT=NULL,@BranchId INT=NULL
 AS BEGIN SET NOCOUNT ON;
+ IF @BranchId IS NOT NULL AND NOT EXISTS(SELECT 1 FROM dbo.Branches WHERE B_Id=@BranchId) THROW 51250,'Branch not found.',1;
  SELECT * FROM dbo.Purchase WHERE (@Id IS NULL OR P_Id=@Id) AND (@SupplierId IS NULL OR S_Id=@SupplierId) AND (@BranchId IS NULL OR B_Id=@BranchId) ORDER BY P_Date DESC;
 END;
 GO
