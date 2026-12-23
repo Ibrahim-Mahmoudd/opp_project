@@ -133,7 +133,7 @@ CREATE OR ALTER PROCEDURE dbo.usp_User_Delete @Id INT
 AS BEGIN SET NOCOUNT ON; IF NOT EXISTS(SELECT 1 FROM dbo.Users WHERE User_Id=@Id) THROW 51163,'User not found.',1; DELETE dbo.Users WHERE User_Id=@Id; END;
 GO
 CREATE OR ALTER PROCEDURE dbo.usp_User_AssignRoleByName @UserId INT,@RoleName VARCHAR(50)
-AS BEGIN SET NOCOUNT ON; DECLARE @RoleId INT=(SELECT R_Id FROM dbo.Roles WHERE R_Name=@RoleName); IF @RoleId IS NULL THROW 51164,'Role not found.',1; IF NOT EXISTS(SELECT 1 FROM dbo.Users WHERE User_Id=@UserId) THROW 51165,'User not found.',1; UPDATE dbo.Users SET R_Id=@RoleId WHERE User_Id=@UserId; END;
+AS BEGIN SET NOCOUNT ON; DECLARE @RoleId INT=(SELECT TOP(1) R_Id FROM dbo.Roles WHERE R_Name=@RoleName ORDER BY R_Id); IF @RoleId IS NULL THROW 51164,'Role not found.',1; IF NOT EXISTS(SELECT 1 FROM dbo.Users WHERE User_Id=@UserId) THROW 51165,'User not found.',1; UPDATE dbo.Users SET R_Id=@RoleId WHERE User_Id=@UserId; END;
 GO
 CREATE OR ALTER PROCEDURE dbo.usp_User_AssignBranch @UserId INT,@BranchId INT
 AS BEGIN SET NOCOUNT ON; IF NOT EXISTS(SELECT 1 FROM dbo.Branches WHERE B_Id=@BranchId) THROW 51166,'Branch not found.',1; IF NOT EXISTS(SELECT 1 FROM dbo.Users WHERE User_Id=@UserId) THROW 51167,'User not found.',1; UPDATE dbo.Users SET B_Id=@BranchId WHERE User_Id=@UserId; END;
