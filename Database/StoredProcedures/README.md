@@ -12,6 +12,7 @@ Run these scripts against the POS database, in this order:
 4. `04_Purchase.sql`
 5. `05_Sales.sql`
 6. `06_StockTransfers.sql`
+7. `07_Payment.sql`
 
 Run each complete file in SSMS or Azure Data Studio. The scripts use `CREATE OR ALTER PROCEDURE` and can be re-run safely after deployment.
 
@@ -22,6 +23,7 @@ Run each complete file in SSMS or Azure Data Studio. The scripts use `CREATE OR 
 - Purchase creation, line management, total calculation, completion, cancellation, and reads.
 - Sale creation, line management, total calculation, completion, cancellation, and reads.
 - Stock transfer creation, line management, approval, cancellation, and reads.
+- Payment list, details, creation, deletion, and sales lookup used by the payment controller.
 
 ## Important behavior
 
@@ -43,6 +45,7 @@ After running the scripts:
 5. Test purchase Open -> Completed -> Cancelled flows.
 6. Test sale Open -> Completed, insufficient stock, and cancellation rules.
 7. Test transfers between two different branches, including duplicate product lines and insufficient source stock.
-8. Confirm every operation creates the expected `Inv_Trans` rows and balances.
+8. Test payment creation against missing sales, amounts below the sale total, and valid payment methods.
+9. Confirm every stock operation creates the expected `Inv_Trans` rows and balances.
 
 The repository changes have not been executed against a live SQL Server instance in this development session. Complete the validation checklist before merging.
