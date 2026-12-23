@@ -1,72 +1,30 @@
-namespace project.Services.Implementation;
+using Microsoft.EntityFrameworkCore;
+using project.Data;
 using project.Models;
 using project.Services.Interface;
-using Microsoft.EntityFrameworkCore.SqlServer;
-using project.Data;
-using System.Runtime.Intrinsics.Arm;
+
+namespace project.Services.Implementation;
 
 public class ProductService : IProductService
 {
-    readonly PosDbContext db;
-    public ProductService(PosDbContext db)
-    {
-        this.db = db;
-    }
-    void IProductService.addProduct(Product p)
-    {
-        p.P_Id = 0;
-        db.Products.Add(p);
-        db.SaveChanges();
-        
-    }
-    void IProductService.deleteProduct(int id)
-    {   
-        var product = db.Products.Find(id);
-        if (product != null)
-        {
-            db.Products.Remove(product);
-            db.SaveChanges();
-        }
-        else
-        {
-            throw new Exception("Product not found.");
-        }
-        
-    }
-    void IProductService.updateProduct(int id , Product p)
-    {
-        var product = db.Products.Find(id);
-        if (product != null)
-        {
-            product.P_Name = p.P_Name;
-            product.Cost_Price = p.Cost_Price;
-            product.Selling_Price = p.Selling_Price;
-            product.Tax_Rate = p.Tax_Rate;
+    private readonly PosDbContext _db;
+    public ProductService(PosDbContext db) => _db = db;
 
-            var category = db.Categories.FirstOrDefault(c => c.C_Id == p.C_Id);
-            if (category != null)
-            {
-                product.C_Id = p.C_Id;
-            }
-            else
-            {
-                throw new Exception("Category not found.");
-            }
-            db.SaveChanges();
-        }
-        else
-        {
-            throw new Exception("Product not found.");  
-        }
-    }
-    Product? IProductService.searchProduct(int id) => db.Products.Find(id);
-    List<Product> IProductService.viewAllProducts()
-    {
-        return db.Products.ToList();
-    }
-    List<Product> IProductService.GetProductsByCategory(int categoryId)
-    {
-        var products = db.Products.Where(p => p.C_Id == categoryId).ToList();
-        return products;
-    }
+    void IProductService.addProduct(Product p) =>
+        _db.Database.ExecuteSqlInterpolated($"EXEC dbo.usp_Product_Save @Id={null}, @Name={p.P_Name}, @CostPrice={p.Cost_Price}, @SellingPrice={p.Selling_Price}, @TaxRate={p.Tax_Rate}, @CategoryId={p.C_Id}");
+
+    void IProductService.deleteProduct(int id) =>
+        _db.Database.ExecuteSqlInterpolated($"EXEC dbo.usp_Product_Delete @Id={id}");
+
+    void IProductService.updateProduct(int id, Product p) =>
+        _db.Database.ExecuteSqlInterpolated($"EXEC dbo.usp_Product_Save @Id={id}, @Name={p.P_Name}, @CostPrice={p.Cost_Price}, @SellingPrice={p.Selling_Price}, @TaxRate={p.Tax_Rate}, @CategoryId={p.C_Id}");
+
+    Product? IProductService.searchProduct(int id) =>
+        _db.Products.FromSqlInterpolated($"EXEC dbo.usp_Product_Get @Id={id}, @CategoryId={null}").AsNoTracking().FirstOrDefault();
+
+    List<Product> IProductService.viewAllProducts() =>
+        _db.Products.FromSqlInterpolated($"EXEC dbo.usp_Product_Get @Id={null}, @CategoryId={null}").AsNoTracking().ToList();
+
+    List<Product> IProductService.GetProductsByCategory(int categoryId) =>
+        _db.Products.FromSqlInterpolated($"EXEC dbo.usp_Product_Get @Id={null}, @CategoryId={categoryId}").AsNoTracking().ToList();
 }
