@@ -1,107 +1,35 @@
+using Microsoft.EntityFrameworkCore;
 using project.Data;
 using project.Models;
 using project.Services.Interface;
-using Microsoft.EntityFrameworkCore.SqlServer;
 
 namespace project.Services.Implementation;
 
 public class BranchServices : IBranchServices
 {
-    private readonly PosDbContext db;
-    public BranchServices(PosDbContext db)
-    {
-        this.db = db;
-    }
-    public void addBranch(Branch b)
-    {
-        b.B_Id = 0;
-        db.Branches.Add(b);
-        db.SaveChanges();
-    }
+    private readonly PosDbContext _db;
+    public BranchServices(PosDbContext db) => _db = db;
 
-    public void deleteBranch(int id)
-    {
-        var branch = db.Branches.Find(id);
-        if (branch != null)
-        {
-            db.Branches.Remove(branch);
-            db.SaveChanges();
-        }
-        else
-        {
-            throw new Exception("Branch not found.");
-        }
-        
-    }
+    public void addBranch(Branch b) =>
+        _db.Database.ExecuteSqlInterpolated($"EXEC dbo.usp_Branch_Save @Id={null}, @Name={b.B_Name}, @Phone={b.Phone}, @Address={b.Address}, @Email={b.Email}, @ManagerId={b.Manager_Id}");
 
-    public void updateBranch(int id , Branch b)
-    {
-        var branch = db.Branches.Find(id);
-        if (branch != null)
-        {
-            branch.B_Name = b.B_Name;
-            branch.Address = b.Address;
-            branch.Phone = b.Phone;
-            branch.Email = b.Email;
-            branch.Manager_Id = b.Manager_Id;
-            
-            db.SaveChanges();
-        }
-        else
-        {
-            throw new Exception("Branch not found.");
-        }
-    }
+    public void deleteBranch(int id) =>
+        _db.Database.ExecuteSqlInterpolated($"EXEC dbo.usp_Branch_Delete @Id={id}");
 
-    public Branch searchBranch(int id)
-    {
-        var branch = db.Branches.Find(id);
-        if (branch != null)
-        {
-            return branch;
-        }
-        else
-        {
-            throw new Exception("Branch not found.");
-        }
-    }
+    public void updateBranch(int id, Branch b) =>
+        _db.Database.ExecuteSqlInterpolated($"EXEC dbo.usp_Branch_Save @Id={id}, @Name={b.B_Name}, @Phone={b.Phone}, @Address={b.Address}, @Email={b.Email}, @ManagerId={b.Manager_Id}");
 
-    public List<Branch> viewAllBranchs()
-    {
-        return db.Branches.ToList();
-        
-    }    
-    public void AssignManagerToBranch(int branchId, int managerId)
-    {
-        var branch = db.Branches.Find(branchId);
-        if (branch == null)
-        {
-            throw new Exception("Branch not found.");
-        }
+    public Branch searchBranch(int id) =>
+        _db.Branches.FromSqlInterpolated($"EXEC dbo.usp_Branch_Get @Id={id}").AsNoTracking().FirstOrDefault()
+        ?? throw new InvalidOperationException("Branch not found.");
 
-        var manager = db.Users.Find(managerId);
-        if (manager == null)
-        {
-            throw new Exception("Manager not found.");
-        }
+    public List<Branch> viewAllBranchs() =>
+        _db.Branches.FromSqlInterpolated($"EXEC dbo.usp_Branch_Get @Id={null}").AsNoTracking().ToList();
 
-        branch.Manager_Id = managerId;
-        db.SaveChanges();
-    }
-    public User GetBranchManager(int branchId)
-    {
-        var branch = db.Branches.Find(branchId);
-        if (branch == null)
-        {
-            throw new Exception("Branch not found.");
-        }
+    public void AssignManagerToBranch(int branchId, int managerId) =>
+        _db.Database.ExecuteSqlInterpolated($"EXEC dbo.usp_Branch_Save @Id={branchId}, @Name={(string?)null}, @Phone={(string?)null}, @Address={(string?)null}, @Email={(string?)null}, @ManagerId={managerId}");
 
-        var manager = db.Users.Find(branch.Manager_Id);
-        if (manager == null)
-        {
-            throw new Exception("Manager not found.");
-        }
-
-        return manager;
-    }
+    public User GetBranchManager(int branchId) =>
+        _db.Users.FromSqlInterpolated($"EXEC dbo.usp_Branch_GetManager @BranchId={branchId}").AsNoTracking().FirstOrDefault()
+        ?? throw new InvalidOperationException("Branch or manager not found.");
 }
