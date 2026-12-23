@@ -101,7 +101,7 @@ BEGIN SET NOCOUNT ON; SET XACT_ABORT ON;
   IF NOT EXISTS(SELECT 1 FROM dbo.Purchase_Details WHERE Purchase_P_Id=@PurchaseId) THROW 51234,'Purchase has no items.',1;
   DECLARE @Now VARCHAR(50)=CONVERT(VARCHAR(50),SYSDATETIMEOFFSET(),127),@Today INT=CONVERT(INT,CONVERT(CHAR(8),GETDATE(),112));
   DECLARE cur CURSOR LOCAL FAST_FORWARD FOR
-   SELECT Product_P_Id,SUM(Quantity),MAX(Cost_Price) FROM dbo.Purchase_Details WHERE Purchase_P_Id=@PurchaseId GROUP BY Product_P_Id;
+   SELECT d.Product_P_Id,SUM(d.Quantity),(SELECT TOP(1) d2.Cost_Price FROM dbo.Purchase_Details d2 WHERE d2.Purchase_P_Id=@PurchaseId AND d2.Product_P_Id=d.Product_P_Id ORDER BY d2.PD_Id DESC) FROM dbo.Purchase_Details d WHERE d.Purchase_P_Id=@PurchaseId GROUP BY d.Product_P_Id;
   DECLARE @ProductId INT,@Qty DECIMAL(18,3),@Cost INT,@Balance DECIMAL(18,3);
   OPEN cur; FETCH NEXT FROM cur INTO @ProductId,@Qty,@Cost;
   WHILE @@FETCH_STATUS=0
