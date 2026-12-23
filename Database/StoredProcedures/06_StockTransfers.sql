@@ -27,7 +27,7 @@ BEGIN
    THROW 51407,'Every transfer item must have a valid product and positive quantity.',1;
   IF (SELECT COUNT(*) FROM @Items)<>(SELECT COUNT(*) FROM OPENJSON(@DetailsJson))
    THROW 51408,'Every transfer product must be included in the source purchase.',1;
-  IF EXISTS(SELECT 1 FROM @Items i LEFT JOIN dbo.Inventory inv ON inv.B_Id=@SourceBranchId AND inv.P_Id=i.ProductId GROUP BY i.ProductId,i.Qty HAVING MAX(inv.Quantity)<SUM(i.Qty) OR MAX(inv.Inv_Id) IS NULL)
+  IF EXISTS(SELECT 1 FROM (SELECT ProductId,SUM(Qty) AS TotalQty FROM @Items GROUP BY ProductId) i LEFT JOIN dbo.Inventory inv ON inv.B_Id=@SourceBranchId AND inv.P_Id=i.ProductId WHERE inv.Inv_Id IS NULL OR inv.Quantity<i.TotalQty)
    THROW 51409,'Insufficient source-branch stock for one or more products.',1;
   DECLARE @NewTransfer TABLE(TransferId INT);
   INSERT dbo.Stock_Trans(Trans_Date,Status,From_B_Id,To_B_Id)
