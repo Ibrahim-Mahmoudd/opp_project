@@ -13,7 +13,7 @@ BEGIN
  IF @Id IS NULL
  BEGIN
   INSERT dbo.Branches(B_Name,Phone,Address,Email,Manager_Id) VALUES(@Name,@Phone,@Address,@Email,@ManagerId);
-  SELECT * FROM dbo.Branches WHERE B_Id=SCOPE_IDENTITY();
+  RETURN;
  END
  ELSE
  BEGIN
@@ -137,4 +137,14 @@ AS BEGIN SET NOCOUNT ON; DECLARE @RoleId INT=(SELECT R_Id FROM dbo.Roles WHERE R
 GO
 CREATE OR ALTER PROCEDURE dbo.usp_User_AssignBranch @UserId INT,@BranchId INT
 AS BEGIN SET NOCOUNT ON; IF NOT EXISTS(SELECT 1 FROM dbo.Branches WHERE B_Id=@BranchId) THROW 51166,'Branch not found.',1; IF NOT EXISTS(SELECT 1 FROM dbo.Users WHERE User_Id=@UserId) THROW 51167,'User not found.',1; UPDATE dbo.Users SET B_Id=@BranchId WHERE User_Id=@UserId; END;
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_Branch_AssignManager @BranchId INT, @ManagerId INT
+AS
+BEGIN
+ SET NOCOUNT ON;
+ IF NOT EXISTS(SELECT 1 FROM dbo.Users WHERE User_Id=@ManagerId) THROW 51104,'Manager not found.',1;
+ IF NOT EXISTS(SELECT 1 FROM dbo.Branches WHERE B_Id=@BranchId) THROW 51105,'Branch not found.',1;
+ UPDATE dbo.Branches SET Manager_Id=@ManagerId WHERE B_Id=@BranchId;
+END;
 GO
