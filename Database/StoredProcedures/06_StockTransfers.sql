@@ -22,7 +22,7 @@ BEGIN
   INSERT @Items
   SELECT j.ProductId,j.Qty,pd.Cost_Price
   FROM OPENJSON(@DetailsJson) WITH(ProductId INT '$.P_Id',Qty DECIMAL(18,3) '$.Quantity') j
-  JOIN dbo.Purchase_Details pd ON pd.Purchase_P_Id=@SourcePurchaseId AND pd.Product_P_Id=j.ProductId;
+  CROSS APPLY (SELECT TOP(1) Cost_Price FROM dbo.Purchase_Details pd WHERE pd.Purchase_P_Id=@SourcePurchaseId AND pd.Product_P_Id=j.ProductId ORDER BY pd.PD_Id) pd;
   IF EXISTS(SELECT 1 FROM OPENJSON(@DetailsJson) WITH(ProductId INT '$.P_Id',Qty DECIMAL(18,3) '$.Quantity') WHERE ProductId IS NULL OR Qty IS NULL OR Qty<=0)
    THROW 51407,'Every transfer item must have a valid product and positive quantity.',1;
   IF (SELECT COUNT(*) FROM @Items)<>(SELECT COUNT(*) FROM OPENJSON(@DetailsJson))
@@ -53,7 +53,7 @@ BEGIN SET NOCOUNT ON; SET XACT_ABORT ON;
   IF @PurchaseId IS NULL THROW 51411,'Stock transfer not found.',1;
   IF @Status<>'Pending' THROW 51412,'Items can only be added to a pending transfer.',1;
   IF NOT EXISTS(SELECT 1 FROM dbo.Purchase WHERE P_Id=@PurchaseId AND Status='Completed') THROW 51413,'The source purchase must remain completed while preparing a transfer.',1;
-  SELECT @UnitCost=Cost_Price FROM dbo.Purchase_Details WHERE Purchase_P_Id=@PurchaseId AND Product_P_Id=@ProductId;
+  SELECT TOP(1) @UnitCost=Cost_Price FROM dbo.Purchase_Details WHERE Purchase_P_Id=@PurchaseId AND Product_P_Id=@ProductId ORDER BY PD_Id;
   IF @UnitCost IS NULL THROW 51414,'Product is not included in the source purchase.',1;
   SELECT @Available=Quantity FROM dbo.Inventory WITH(UPDLOCK,HOLDLOCK) WHERE B_Id=@SourceBranchId AND P_Id=@ProductId;
   SELECT @Already=COALESCE(SUM(Quantity),0) FROM dbo.Trans_Detail WHERE Trans_Id=@TransferId AND P_Id=@ProductId;
@@ -94,7 +94,7 @@ BEGIN SET NOCOUNT ON; SET XACT_ABORT ON;
   DECLARE @Today INT=CONVERT(INT,CONVERT(CHAR(8),GETDATE(),112)),@Now VARCHAR(50)=CONVERT(VARCHAR(50),SYSDATETIMEOFFSET(),127);
   UPDATE src SET Quantity=src.Quantity-i.Qty,Last_Update=@Today
   FROM dbo.Inventory src JOIN @Items i ON i.ProductId=src.P_Id WHERE src.B_Id=@SourceBranchId;
-  MERGE dbo.Inventory AS target
+  MERGE dbo.Inventory WITH (HOLDLOCK) AS target
   USING @Items AS source ON target.B_Id=@DestinationBranchId AND target.P_Id=source.ProductId
   WHEN MATCHED THEN UPDATE SET Quantity=target.Quantity+source.Qty,Last_Update=@Today
   WHEN NOT MATCHED THEN INSERT(Quantity,Last_Update,B_Id,P_Id) VALUES(source.Qty,@Today,@DestinationBranchId,source.ProductId);
