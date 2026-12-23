@@ -1,89 +1,31 @@
+using Microsoft.EntityFrameworkCore;
+using project.Data;
 using project.Models;
 using project.Services.Interface;
-using Microsoft.EntityFrameworkCore ;
-
-using project.Data;
-
 
 namespace project.Services.Implementation;
 
 public class CustomerService : ICustomerService
 {
-    private readonly PosDbContext db;
-    public CustomerService(PosDbContext db)
-    {
-        this.db = db;
-    }
-    public void addCustomer(Customer c)
-    {
-        c.C_Id = 0;
-        db.Customers.Add(c);
-        db.SaveChanges();
-    }
+    private readonly PosDbContext _db;
+    public CustomerService(PosDbContext db) => _db = db;
 
-    public void deleteCustomer(int id)
-    {
-        var customer = db.Customers.Find(id);
-        if (customer != null)
-        {
-            db.Customers.Remove(customer);
-            db.SaveChanges();
-        }
-        else
-        {
-            throw new Exception("Customer not found.");
-        }
-        
-    }
+    public void addCustomer(Customer c) =>
+        _db.Database.ExecuteSqlInterpolated($"EXEC dbo.usp_Customer_Save @Id={null}, @Name={c.Name}, @Address={c.Address}, @Phone={c.Phone}, @BranchId={c.B_Id}");
 
-    public void updateCustomer(int id , Customer c)
-    {
-        var customer = db.Customers.Find(id);
-        if (customer != null)
-        {
-            customer.Name = c.Name;
-            customer.Address = c.Address;
-            customer.Phone = c.Phone;
-            customer.B_Id = c.B_Id;
+    public void deleteCustomer(int id) =>
+        _db.Database.ExecuteSqlInterpolated($"EXEC dbo.usp_Customer_Delete @Id={id}");
 
-            db.SaveChanges();
-        }
-        else
-        {
-            throw new Exception("Customer not found.");
-        }
-        
-    }
+    public void updateCustomer(int id, Customer c) =>
+        _db.Database.ExecuteSqlInterpolated($"EXEC dbo.usp_Customer_Save @Id={id}, @Name={c.Name}, @Address={c.Address}, @Phone={c.Phone}, @BranchId={c.B_Id}");
 
-    public Customer searchCustomer(int id)
-    {
-        var customer = db.Customers.Find(id);
-        if (customer != null)
-        {
-            return customer;
-        }
-        else
-        {
-            throw new Exception("Customer not found.");
-        }
-        
-    }
-    public List<Customer> viewAllCustomers()
-    {
-        return db.Customers.ToList();
-    }
-    public List<Sale> getcustomersales(int customerId)
-    {
-        var customer = db.Customers.Include(c => c.Sales).FirstOrDefault(c => c.C_Id == customerId);
-        if (customer != null)
-        {
-            var sales = customer.Sales;
-            return sales.ToList();
-        }
-        else
-        {
-            throw new Exception("Customer not found.");
-        }
-    }
+    public Customer searchCustomer(int id) =>
+        _db.Customers.FromSqlInterpolated($"EXEC dbo.usp_Customer_Get @Id={id}").AsNoTracking().FirstOrDefault()
+        ?? throw new InvalidOperationException("Customer not found.");
 
+    public List<Customer> viewAllCustomers() =>
+        _db.Customers.FromSqlInterpolated($"EXEC dbo.usp_Customer_Get @Id={null}").AsNoTracking().ToList();
+
+    public List<Sale> getcustomersales(int customerId) =>
+        _db.Sales.FromSqlInterpolated($"EXEC dbo.usp_Customer_GetSales @CustomerId={customerId}").AsNoTracking().ToList();
 }
