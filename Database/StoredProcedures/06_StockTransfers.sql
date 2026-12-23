@@ -111,11 +111,12 @@ END;
 GO
 
 CREATE OR ALTER PROCEDURE dbo.usp_StockTransfer_Get
- @Id INT=NULL,@SourceBranchId INT=NULL,@DestinationBranchId INT=NULL
+ @Id INT=NULL,@SourcePurchaseId INT=NULL,@SourceBranchId INT=NULL,@DestinationBranchId INT=NULL
 AS BEGIN SET NOCOUNT ON;
  SELECT t.* FROM dbo.Stock_Trans t
  LEFT JOIN dbo.Purchase p ON p.P_Id=t.From_B_Id
  WHERE (@Id IS NULL OR t.Trans_Id=@Id)
+ AND (@SourcePurchaseId IS NULL OR t.From_B_Id=@SourcePurchaseId)
  AND (@SourceBranchId IS NULL OR p.B_Id=@SourceBranchId)
  AND (@DestinationBranchId IS NULL OR t.To_B_Id=@DestinationBranchId)
  ORDER BY t.Trans_Date DESC;
