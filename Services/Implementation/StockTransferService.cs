@@ -26,11 +26,8 @@ public class StockTransferService : IStockTransferService
     public List<Stock_Tran> GetAllStockTransfers(int? sourcePurchaseId = null, int? destinationBranchId = null)
     {
         var rows = _db.Stock_Trans
-            .FromSqlInterpolated($"EXEC dbo.usp_StockTransfer_Get @Id={null}, @SourceBranchId={null}, @DestinationBranchId={destinationBranchId}")
+            .FromSqlInterpolated($"EXEC dbo.usp_StockTransfer_Get @Id={null}, @SourcePurchaseId={sourcePurchaseId}, @SourceBranchId={null}, @DestinationBranchId={destinationBranchId}")
             .AsNoTracking().ToList();
-
-        if (sourcePurchaseId.HasValue)
-            rows = rows.Where(x => x.From_B_Id == sourcePurchaseId.Value).ToList();
 
         return HydrateTransfers(rows);
     }
@@ -38,7 +35,7 @@ public class StockTransferService : IStockTransferService
     public Stock_Tran GetStockTransferById(int transferId)
     {
         var transfer = _db.Stock_Trans
-            .FromSqlInterpolated($"EXEC dbo.usp_StockTransfer_Get @Id={transferId}, @SourceBranchId={null}, @DestinationBranchId={null}")
+            .FromSqlInterpolated($"EXEC dbo.usp_StockTransfer_Get @Id={transferId}, @SourcePurchaseId={null}, @SourceBranchId={null}, @DestinationBranchId={null}")
             .AsNoTracking().SingleOrDefault()
             ?? throw new InvalidOperationException("Stock transfer not found.");
         HydrateTransfers(new List<Stock_Tran> { transfer });
@@ -48,7 +45,7 @@ public class StockTransferService : IStockTransferService
     public List<Stock_Tran> GetStockTransfersBySourceBranchId(int sourceBranchId)
     {
         var rows = _db.Stock_Trans
-            .FromSqlInterpolated($"EXEC dbo.usp_StockTransfer_Get @Id={null}, @SourceBranchId={sourceBranchId}, @DestinationBranchId={null}")
+            .FromSqlInterpolated($"EXEC dbo.usp_StockTransfer_Get @Id={null}, @SourcePurchaseId={null}, @SourceBranchId={sourceBranchId}, @DestinationBranchId={null}")
             .AsNoTracking().ToList();
         return HydrateTransfers(rows);
     }
@@ -56,7 +53,7 @@ public class StockTransferService : IStockTransferService
     public List<Stock_Tran> GetStockTransfersByDestinationBranchId(int destinationBranchId)
     {
         var rows = _db.Stock_Trans
-            .FromSqlInterpolated($"EXEC dbo.usp_StockTransfer_Get @Id={null}, @SourceBranchId={null}, @DestinationBranchId={destinationBranchId}")
+            .FromSqlInterpolated($"EXEC dbo.usp_StockTransfer_Get @Id={null}, @SourcePurchaseId={null}, @SourceBranchId={null}, @DestinationBranchId={destinationBranchId}")
             .AsNoTracking().ToList();
         return HydrateTransfers(rows);
     }
